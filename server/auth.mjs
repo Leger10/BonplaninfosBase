@@ -156,6 +156,24 @@ r.post('/signup', async (req, res) => {
       // Seuls "user" et "organizer" peuvent etre choisis a l'inscription :
       // jamais derole admin/super_admin/secretary via ce endpoint public.
       const publicType = ['user', 'organizer'].includes(data.user_type) ? data.user_type : 'user';
+      // Parrainage : le code saisi (ou recu via le lien ?ref=) est le
+      // `affiliate_code` du parrain. Avant, il etait ignore : referred_by
+      // restait vide, donc ni le compteur de filleuls ni les commissions
+      // « partenaire d'affaires » ne pouvaient fonctionner. Un code inconnu
+      // ne bloque jamais l'inscription.
+      let referrerId = null;
+      const rawReferral = String(data.referral_code || '').trim().toUpperCase();
+      if (rawReferral) {
+        try {
+          const referrer = await db.profiles.findFirst({
+            where: { affiliate_code: rawReferral },
+            select: { id: true },
+          });
+          if (referrer && referrer.id !== id) referrerId = referrer.id;
+        } catch (e) {
+          console.warn('[auth/signup] parrain non resolu:', e?.message);
+        }
+      }
       await db.profiles.create({
         data: {
           id,
@@ -166,11 +184,28 @@ r.post('/signup', async (req, res) => {
           country: data.country || null,
           city: data.city || null,
           user_type: publicType,
+          referred_by: referrerId,
           is_active: true,
           created_at: sig,
           updated_at: sig,
         },
       });
+      if (referrerId) {
+        // referral_count peut valoir NULL : en SQL, NULL + 1 reste NULL, donc
+        // un simple increment ne compterait jamais le premier filleul.
+        try {
+          await db.profiles.updateMany({
+            where: { id: referrerId, referral_count: null },
+            data: { referral_count: 0 },
+          });
+          await db.profiles.update({
+            where: { id: referrerId },
+            data: { referral_count: { increment: 1 }, updated_at: sig },
+          });
+        } catch (e) {
+          console.warn('[auth/signup] referral_count non incremente:', e?.message);
+        }
+      }
     }
     const profileRow = await findProfile(id);
     const user = await findAuthUserById(id);

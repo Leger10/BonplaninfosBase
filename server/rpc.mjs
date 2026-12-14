@@ -2,6 +2,7 @@
 // POST /api/rpc : body = { name, args }  ->  { data, error }
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import { randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { getDb } from './db.mjs';
 import { requireActorUnless, ADMIN_ROLES } from './session.mjs';
@@ -4111,7 +4112,15 @@ const HANDLERS = {
       prizeList = [{ rank: 1, description: 'Gagnant du tirage', value_fcfa: null }];
     }
     // Tirage sans remise : un ticket par lot, et si possible un gagnant différent par lot.
+    // Le lot de tickets est d'abord mélangé (Fisher-Yates + générateur
+    // cryptographique) : chaque ticket a exactement la même chance. Avant, on
+    // prenait le premier ticket dans l'ordre de stockage (tri par id), donc le
+    // gagnant était déterminé par la base et non par le hasard.
     const pool = [...tickets];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
     const usedUserIds = new Set();
     const winners = [];
     for (const prize of prizeList) {
@@ -4120,7 +4129,8 @@ const HANDLERS = {
       for (let i = 0; i < pool.length; i++) {
         if (!usedUserIds.has(pool[i].user_id)) { pickIdx = i; break; }
       }
-      if (pickIdx === -1) pickIdx = Math.floor(Math.random() * pool.length);
+      // Tous les participants restants ont déjà gagné : le pool est déjà mélangé.
+      if (pickIdx === -1) pickIdx = 0;
       const ticket = pool.splice(pickIdx, 1)[0];
       usedUserIds.add(ticket.user_id);
       winners.push({ rank: Number(prize.rank || 1), prize, ticket });
