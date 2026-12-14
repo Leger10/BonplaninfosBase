@@ -91,8 +91,10 @@
     "select_city_placeholder": "Select your city",
     "choose_role": "Choose a role",
     "choose_role_placeholder": "Choose your role",
-    "role_user": "User (cannot publish events)",
-    "role_organizer": "Organizer (can publish events)",
+    "role_user": "User: I buy and take part",
+    "role_organizer": "Organizer: I create and sell",
+    "role_user_help": "You come to buy your tickets, vote, play raffles and attend events.",
+    "role_organizer_help": "You come to create your events on BonPlanInfos and sell your tickets, votes, raffle tickets, stands and other services.",
     "email": "Email",
     "password": "Password",
     "referral_code_optional": "Referral code (Optional)"

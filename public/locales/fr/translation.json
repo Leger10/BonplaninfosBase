@@ -91,8 +91,10 @@
     "select_city_placeholder": "Sélectionnez votre ville",
     "choose_role": "Choisir un rôle",
     "choose_role_placeholder": "Choisissez votre rôle",
-    "role_user": "Utilisateur (ne peut pas publier d'événements)",
-    "role_organizer": "Organisateur (peut publier des événements)",
+    "role_user": "Utilisateur : j’achète et je participe",
+    "role_organizer": "Organisateur : je crée et je vends",
+    "role_user_help": "Vous venez pour acheter vos billets, voter, participer aux tombolas et aux événements.",
+    "role_organizer_help": "Vous venez pour créer vos événements sur BonPlanInfos et vendre vos billets, votes, tickets de tombola, stands et autres services.",
     "email": "Email",
     "password": "Mot de passe",
     "referral_code_optional": "Code de parrainage (Optionnel)"

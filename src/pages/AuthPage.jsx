@@ -683,6 +683,12 @@ const AuthPage = () => {
                               </SelectItem>
                             </SelectContent>
                           </Select>
+                          {/* Explique le rôle choisi : beaucoup d'inscrits ne savent pas lequel prendre. */}
+                          <p className="text-xs text-muted-foreground">
+                            {role === "organizer"
+                              ? t("auth.role_organizer_help")
+                              : t("auth.role_user_help")}
+                          </p>
                         </motion.div>
                       </>
                     )}
