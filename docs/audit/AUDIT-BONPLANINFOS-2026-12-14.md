@@ -83,7 +83,7 @@ Droits des fonctions serveur : `server/rpcPolicy.mjs`. Toute fonction exige une 
 | Catégorie | Fonctionnalités |
 |---|---|
 | **1. Fonctionnelle (vérifiée dans le code)** | Inscription / connexion, profil, création des 4 types d'événements, billetterie multi-catégories et multi-jours, achat en pièces, achat USSD avec ou sans compte, codes influenceur + commission, Mes billets + PDF + QR, scan entrée / sortie / réentrée, agents de scan, votes gratuits (sans compte) et payants, limites par personne et par téléphone, stands (stand / hébergement / glamping / camping), achat de tickets de tombola, tirage aléatoire (corrigé le 14/12), parrainage (enregistrement du filleul), transfert des gains et retraits, licences partenaires, salaire admin, validations USSD, coupons 2 %, vidéo du jour récompensée, boost, notifications push, export Excel / PDF du classement |
-| **2. Partiellement fonctionnelle** | **Bonus de parrainage** (filleul enregistré depuis le 14/12, mais aucun versement des 200 / 100 FCFA affichés) ; remboursements ; réservations de stand et tickets de tombola **non atomiques** (risque de double débit en cas d'achats simultanés) ; réentrée **illimitée et non paramétrable** |
+| **2. Partiellement fonctionnelle** | remboursements ; réservations de stand et tickets de tombola **non atomiques** (risque de double débit en cas d'achats simultanés) ; réentrée **illimitée et non paramétrable** |
 | **3. Visible mais non opérationnelle** | Portefeuille `/wallet` : historique « bientôt disponible » et toast « fonctionnalité pas encore implémentée » |
 | **4. Côté serveur, sans interface** | `event_settings.voting_enabled` (aucun interrupteur) ; correction manuelle des voix (super admin, par appel serveur) ; `get_promo_code_stats` |
 | **5. Configuration externe requise** | Notifications push (Firebase / VAPID), email des billets (`supabase/functions/send-ticket-email`, **raccordé nulle part**), image QR du marchand USSD (`VITE_USSD_QR_IMAGE_URL`), taux commission partenaire d'affaires (**0 % par défaut = désactivé**), packs de licence (prix, durée, % de reversement) à saisir par le super admin |
@@ -147,7 +147,7 @@ Organisateur : lots (rang, description, valeur), prix du ticket, total des ticke
 | Tout connecté | **Code vendeur** sur un événement aux codes promo activés | % fixé par l'organisateur (30 % par défaut) du prix de base, sans frais | ✅ |
 | Tout connecté | **Coupon de recharge** | 2 % des recharges de ses amis | ✅ |
 | Tout connecté | Vidéo du jour | Pièces définies par l'admin | ✅ |
-| Tout connecté | Parrainage d'inscription | 200 FCFA / filleul (affiché, via « Pool Créateur ») | ⚠️ filleul enregistré (C2 corrigé), versement non développé |
+| Tout connecté | Parrainage d'inscription | Aucun bonus en argent (montants retirés le 14/12) ; filleuls comptés | ✅ suivi uniquement |
 | Parrain d'organisateurs | Partenaire d'affaires | % des frais de ses filleuls (0 % par défaut) | ⚠️ taux à régler dans Config |
 | Organisateur | Billets, votes, stands, tombolas | 100 % moins les frais plateforme (5 % par défaut) et les frais de retrait (5 %) | ✅ |
 | Admin pays | Salaire | CA plateforme de la zone × % de la licence × score | ✅ technique ; **conditions contractuelles à confirmer** (`docs/contrat-partenariat-strategique-bonplaninfos.*`) |
@@ -164,7 +164,7 @@ Organisateur : lots (rang, description, valeur), prix du ticket, total des ticke
 | # | Gravité | Problème | Preuve | Impact vidéo |
 |---|---|---|---|---|
 | C1 | ✅ **Corrigé le 14/12** | Le tirage de la tombola n'était pas aléatoire (premier ticket dans l'ordre de stockage). Il mélange désormais les tickets avec un générateur cryptographique (Fisher-Yates) : chaque ticket a la même chance | `server/rpc.mjs : conduct_raffle_draw` ; tests `scripts/test-raffle-fairness.mjs` (30 tirages : A=10, B=9, C=11) et `test-raffle-draw.mjs` | Les vidéos tombola sont débloquées après déploiement |
-| C2 | ✅ **Corrigé le 14/12** | Le code parrain saisi à l'inscription (ou reçu par le lien `?ref=`) est maintenant enregistré : `referred_by` est renseigné et le compteur de filleuls augmente. Un code inconnu ne bloque pas l'inscription. ⚠️ **Le versement des 200 FCFA / 100 FCFA affichés n'existe toujours pas** (aucun mécanisme de « Pool Créateur » dans le code) | `server/auth.mjs` (signup) ; test `scripts/test-referral-signup.mjs` | Attribution et « partenaire d'affaires » opérationnels ; **ne pas promettre de bonus en argent** tant que le versement n'est pas décidé |
+| C2 | ✅ **Corrigé le 14/12** | Le code parrain saisi à l'inscription (ou reçu par le lien `?ref=`) est maintenant enregistré : `referred_by` est renseigné et le compteur de filleuls augmente. Un code inconnu ne bloque pas l'inscription. Les montants de bonus non versés (200 / 100 FCFA) ont été **retirés de l'onglet Parrainage** le 14/12 | `server/auth.mjs` (signup) ; test `scripts/test-referral-signup.mjs` | Attribution et « partenaire d'affaires » opérationnels ; aucun bonus en argent n'est promis |
 | C3 | ⚪ Accepté | Pas de « Mot de passe oublié » : décision de garder la réinitialisation par un admin | `AuthPage.jsx`, `server/auth.mjs` | Dans les vidéos, indiquer « contactez le support » |
 | C4 | ⚪ Accepté | Le paiement USSD est validé à la main et passe par un code marchand | `USSDPaymentModal.jsx` | Décision : **une seule vidéo universelle** (composer le code affiché, payer, téléverser la capture), sans citer de pays ni d'opérateur (voir U18) |
 | C5 | 🟠 | Billets d'invités conservés seulement sur l'appareil ; l'envoi des billets par email n'est pas raccordé | `TicketingInterface.jsx`, `send-ticket-email` | Recommander de créer un compte |
@@ -230,7 +230,7 @@ Priorité : **P1** = lancement · **P2** = 2e vague · **P3** = plus tard ou apr
 | I4 | Retirer tes commissions | Retrait | 2 min | P1 |
 | I5 | Gagne 2 % avec ton coupon de recharge | Coupons | 1 min 30 | P2 |
 | I6 | Choisir les bons événements à promouvoir et fidéliser tes clients | Stratégie réseau | 2 min | P2 |
-| I7 | Parraine tes amis (lien et code) | Parrainage | 1 min 30 | P3 (sans promesse de bonus tant que le versement n'existe pas) |
+| I7 | Parraine tes amis (lien et code) | Parrainage | 1 min 30 | P3 (sans bonus en argent) |
 
 ### D4. Exposants (3)
 | E1 | Trouver et réserver ton stand | Réservation pièces / USSD | 3 min | P2 |
@@ -314,7 +314,7 @@ C1 Festivals (multi-jours + stands + réentrée) · C2 Concerts et soirées (bil
 
 ## PARTIE G — RECOMMANDATIONS STRATÉGIQUES
 
-1. **Corrections faites le 14/12** : tirage aléatoire (C1) et enregistrement du parrain (C2), testés en local. Reste à décider : verser ou non les bonus de parrainage affichés (200 / 100 FCFA), sinon retirer ces montants de l'onglet Parrainage.
+1. **Corrections faites le 14/12** : tirage aléatoire (C1) et enregistrement du parrain (C2), testés en local. Décision : pas de bonus en argent pour une inscription ; montants retirés de l'onglet Parrainage.
 2. **Paiement** : décision prise, une vidéo universelle (U18) qui montre le principe sans citer de pays ni d'opérateur.
 3. **Rassurer sur l'USSD** : afficher un délai de validation annoncé et envoyer une notification à l'activation du billet ; une vidéo dédiée (U16).
 4. **Rendre le programme vendeur visible** : aujourd'hui, le bouton n'apparaît que sur un événement dont l'organisateur a activé les codes promo. Une page « Devenir vendeur » listant les événements éligibles et leurs commissions faciliterait le recrutement (RI1–RI4).

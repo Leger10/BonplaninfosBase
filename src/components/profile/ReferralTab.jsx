@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Share2, Users, Wallet, Copy, Loader2, Info, QrCode, AlertCircle, Banknote, Gift } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Share2, Users, Briefcase, Copy, Loader2, Info, QrCode, AlertCircle, Banknote, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -9,7 +10,6 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { QRCodeCanvas } from 'qrcode.react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { formatCurrencySimple } from '@/lib/utils';
 
 const ReferralTab = () => {
   const { userProfile, loadingProfile, forceRefreshUserProfile } = useData();
@@ -18,12 +18,12 @@ const ReferralTab = () => {
   // Access code securely
   const referralCode = userProfile?.affiliate_code || '';
   const referralLink = referralCode ? `${window.location.origin}/auth?register=true&ref=${referralCode}` : '';
-  const shareText = `🎉 Gagne de l'argent avec moi sur BonPlanInfos ! Inscris-toi avec mon code ${referralCode} pour commencer et reçois 100 FCFA de bienvenue ! ${referralLink}`;
+  const shareText = `🎉 Rejoins-moi sur BonPlanInfos, la plateforme des événements en Afrique ! Inscris-toi avec mon code ${referralCode} : ${referralLink}`;
   
-  // Use real data from profile
+  // Nombre de filleuls enregistrés à l'inscription (profiles.referral_count).
+  // Aucun bonus en argent n'est versé pour une simple inscription : on
+  // n'affiche donc aucun montant ici.
   const referralCount = userProfile?.referral_count || 0;
-  // Calculation: 200 FCFA per referral
-  const referralEarningsFCFA = referralCount * 200; 
 
   // Auto-generate if missing on load (Self-healing)
   useEffect(() => {
@@ -55,7 +55,7 @@ const ReferralTab = () => {
     if (!referralCode) return;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Gagnez de l\'argent sur BonPlanInfos', text: shareText, url: referralLink });
+        await navigator.share({ title: 'Rejoins-moi sur BonPlanInfos', text: shareText, url: referralLink });
       } else {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
       }
@@ -75,10 +75,10 @@ const ReferralTab = () => {
       <CardHeader className="bg-gradient-to-r from-emerald-900/30 to-teal-900/30 border-b border-emerald-800">
         <CardTitle className="text-emerald-300 flex items-center gap-2">
           <Banknote className="w-6 h-6" />
-          Programme d'Affiliation
+          Parrainage
         </CardTitle>
         <CardDescription className="text-emerald-400">
-          Invitez vos amis et gagnez <span className="font-bold text-emerald-300">200 FCFA</span> pour chaque inscription validée ! Vos amis reçoivent <span className="font-bold text-emerald-300">100 FCFA</span> (10 pièces) de bonus.
+          Invitez vos amis et les organisateurs que vous connaissez à rejoindre BonPlanInfos avec votre lien ou votre code.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
@@ -95,15 +95,20 @@ const ReferralTab = () => {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-emerald-900 to-teal-900 p-4 rounded-xl border border-emerald-800 shadow-md flex items-center justify-between text-white">
+          <Link
+            to="/partenaire-affaires"
+            className="bg-gradient-to-br from-emerald-900 to-teal-900 p-4 rounded-xl border border-emerald-800 shadow-md flex items-center justify-between text-white hover:border-emerald-600 transition-colors"
+          >
             <div>
-              <p className="text-sm text-emerald-200 font-medium mb-1">Gains générés</p>
-              <p className="text-3xl font-bold text-white">{formatCurrencySimple(referralEarningsFCFA)}</p>
+              <p className="text-sm text-emerald-200 font-medium mb-1">Espace partenaire d'affaires</p>
+              <p className="text-sm text-white flex items-center gap-1">
+                Suivre mes organisateurs parrainés <ArrowRight className="w-4 h-4" />
+              </p>
             </div>
             <div className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-sm">
-              <Wallet className="w-6 h-6 text-white" />
+              <Briefcase className="w-6 h-6 text-white" />
             </div>
-          </div>
+          </Link>
         </div>
 
         {/* Link Section */}
@@ -155,7 +160,7 @@ const ReferralTab = () => {
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-md flex flex-col items-center bg-gray-900 text-white border-gray-700">
                         <DialogHeader>
-                            <DialogTitle className="text-center text-white">Scan pour gagner</DialogTitle>
+                            <DialogTitle className="text-center text-white">Scanner pour s'inscrire</DialogTitle>
                         </DialogHeader>
                         <div className="p-4 bg-white rounded-xl shadow-inner border">
                             {referralLink && <QRCodeCanvas value={referralLink} size={200} includeMargin={true} />}
@@ -168,8 +173,6 @@ const ReferralTab = () => {
           
           <div className="mt-3 flex items-center justify-center md:justify-start gap-2 text-xs text-gray-400">
              <span className="font-mono bg-gray-700 px-2 py-1 rounded text-gray-300">Code: {referralCode}</span>
-             <span>•</span>
-             <span>Bonus ami: 100 FCFA (10pièces)</span>
           </div>
         </div>
         )}
@@ -182,10 +185,9 @@ const ReferralTab = () => {
           </h4>
           <ul className="list-disc pl-5 space-y-2 text-blue-200">
             <li>Partagez votre lien d'affiliation avec vos amis et sur vos réseaux.</li>
-            <li>Pour chaque ami qui s'inscrit, vous gagnez <strong className="text-blue-100">200 FCFA</strong> (crédités via le Pool Créateur).</li>
-            <li>Vos amis reçoivent un <span className="flex items-center inline-flex gap-1 bg-yellow-900/30 px-1 rounded text-yellow-300"><Gift className="w-3 h-3"/> bonus de bienvenue de <strong>100 FCFA</strong></span> (10 pièces) à l'inscription.</li>
-            <li><strong className="text-blue-100">Tous les gains (Parrainage + Bonus Bienvenue) proviennent du Pool Créateur Global.</strong></li>
-            <li><em className="text-xs text-blue-300/80">*Note: Si le Pool Global est insuffisant, les montants des gains de parrainage et des bonus de bienvenue peuvent être réduits proportionnellement.</em></li>
+            <li>Vos amis s'inscrivent avec votre lien ou saisissent votre code dans le champ « Code de parrainage ».</li>
+            <li>Chaque inscription avec votre code est comptée dans « Amis parrainés ».</li>
+            <li>Les organisateurs que vous parrainez apparaissent dans votre <Link to="/partenaire-affaires" className="underline text-blue-100">espace partenaire d'affaires</Link>, avec les commissions éventuelles prévues par la plateforme.</li>
           </ul>
         </div>
       </CardContent>
