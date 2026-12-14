@@ -4160,6 +4160,10 @@ const HANDLERS = {
       await tx.raffle_events.update({
         where: { id: p_raffle_event_id },
         data: {
+          // L'interface (RaffleDrawSystem) n'affiche les gagnants que si
+          // status === 'completed' ; sans ce champ, la page restait sur
+          // « Prêt à lancer le tirage » après un tirage réussi.
+          status: 'completed',
           is_drawn: true,
           is_draw_conducted: true,
           draw_conducted_at: now,

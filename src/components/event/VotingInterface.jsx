@@ -3132,6 +3132,58 @@ if ((userData?.coin_balance || 0) < totalCost) {
         initialPhone={user?.user_metadata?.phone || user?.phone || ""}
         onConfirm={confirmCartUSSD}
       />
+
+      {/* 🔥 DEMANDE DU NUMÉRO DE TÉLÉPHONE (panier gratuit sans compte) */}
+      <AlertDialog
+        open={freePhoneDialogOpen}
+        onOpenChange={(o) => !o && setFreePhoneDialogOpen(false)}
+      >
+        <AlertDialogContent className="bg-gray-900 text-white border-gray-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle>📱 Votre numéro de téléphone</AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-400">
+              Pour voter gratuitement et garantir un vote équitable, veuillez
+              indiquer votre numéro de téléphone.{" "}
+              {maxVotesPerPhone > 0
+                ? `Un même numéro est limité à ${maxVotesPerPhone} voix pour ce concours.`
+                : "Ces informations restent confidentielles."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <Input
+            value={freePhoneInput}
+            onChange={(e) => setFreePhoneInput(e.target.value)}
+            placeholder="Ex : 07 08 43 21 00"
+            type="tel"
+            inputMode="tel"
+            className="bg-gray-800 border-gray-700 text-white"
+          />
+          <AlertDialogFooter>
+            <AlertDialogCancel className="text-white bg-gray-700 hover:bg-gray-600 border-0">
+              Annuler
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                const phone = (freePhoneInput || "").trim();
+                if (!phone) {
+                  toast({
+                    title: "Numéro requis",
+                    description:
+                      "Veuillez saisir votre numéro de téléphone pour voter.",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+                localStorage.setItem("bp_guest_phone", phone);
+                setFreePhoneDialogOpen(false);
+                handleCheckout();
+              }}
+              className="bg-emerald-600 text-white"
+            >
+              Confirmer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
@@ -3417,58 +3469,6 @@ const FinalRankingItem = ({ candidate, rank, rankBadge, percentage, totalVotes }
               </p>
             </div>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* 🔥 DEMANDE DU NUMÉRO DE TÉLÉPHONE (panier gratuit sans compte) */}
-      <AlertDialog
-        open={freePhoneDialogOpen}
-        onOpenChange={(o) => !o && setFreePhoneDialogOpen(false)}
-      >
-        <AlertDialogContent className="bg-gray-900 text-white border-gray-700">
-          <AlertDialogHeader>
-            <AlertDialogTitle>📱 Votre numéro de téléphone</AlertDialogTitle>
-            <AlertDialogDescription className="text-gray-400">
-              Pour voter gratuitement et garantir un vote équitable, veuillez
-              indiquer votre numéro de téléphone.{" "}
-              {maxVotesPerPhone > 0
-                ? `Un même numéro est limité à ${maxVotesPerPhone} voix pour ce concours.`
-                : "Ces informations restent confidentielles."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <Input
-            value={freePhoneInput}
-            onChange={(e) => setFreePhoneInput(e.target.value)}
-            placeholder="Ex : 07 08 43 21 00"
-            type="tel"
-            inputMode="tel"
-            className="bg-gray-800 border-gray-700 text-white"
-          />
-          <AlertDialogFooter>
-            <AlertDialogCancel className="text-white bg-gray-700 hover:bg-gray-600 border-0">
-              Annuler
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                const phone = (freePhoneInput || "").trim();
-                if (!phone) {
-                  toast({
-                    title: "Numéro requis",
-                    description:
-                      "Veuillez saisir votre numéro de téléphone pour voter.",
-                    variant: "destructive",
-                  });
-                  return;
-                }
-                localStorage.setItem("bp_guest_phone", phone);
-                setFreePhoneDialogOpen(false);
-                handleCheckout();
-              }}
-              className="bg-emerald-600 text-white"
-            >
-              Confirmer
-            </AlertDialogAction>
-          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>
