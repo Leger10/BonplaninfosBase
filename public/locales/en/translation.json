@@ -81,7 +81,7 @@
       "switch_button": "Login here",
       "confirmation_email_title": "Check your emails!",
       "confirmation_email_description": "We have sent you a confirmation email. Please check your inbox and click the link to activate your account.",
-      "terms_agreement": "I accept the <1>Terms and Conditions</1>",
+      "terms_agreement": "I accept the <2>Terms and Conditions</2>",
       "terms_required": "You must accept the terms of use."
     },
     "full_name": "Full name",
