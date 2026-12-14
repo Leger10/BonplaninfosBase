@@ -67,7 +67,12 @@ const EventsPage = () => {
     selectedCities: [],
     selectedEventTypes: [],
     priceRange: [0, 50000],
-    quickFilter: null,
+    // ?filter=with_promo|trending|… (liens des bannières) ; « popular » = tendances
+    quickFilter: (() => {
+      const f = new URLSearchParams(window.location.search).get("filter");
+      if (f === "popular") return "trending";
+      return ["trending", "popular_by_category", "free_weekend", "ending_soon", "with_promo"].includes(f) ? f : null;
+    })(),
   });
 
   const location = useLocation();

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getEventTypeLabel } from '@/lib/eventTypeLabels';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Users, Eye, Zap, Clock, Sparkles, User } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -194,7 +195,7 @@ const EventCard = ({ event, onClick }) => {
                   variant="outline"
                   className="border-primary/50 text-primary"
                 >
-                  {event.category_name || event.event_type}
+                  {event.category_name || getEventTypeLabel(event.event_type)}
               </Badge>
 
               <div className="flex items-center gap-3">

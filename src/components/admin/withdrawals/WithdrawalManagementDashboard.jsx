@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { getEventTypeLabel } from '@/lib/eventTypeLabels';
 import { supabase } from "@/lib/customSupabaseClient";
 import { useAuth } from "@/contexts/SupabaseAuthContext";
 import { useData } from "@/contexts/DataContext";
@@ -952,7 +953,7 @@ const priceInFcfa = purchase.total_amount_fcfa ||
                               </div>
                               <div className="text-xs text-gray-400 flex items-center gap-1 flex-wrap">
                                 <span className="uppercase text-[10px] font-bold bg-gray-700 px-2 py-0.5 rounded text-gray-300">
-                                  {event.event_type}
+                                  {getEventTypeLabel(event.event_type)}
                                 </span>
                                 <span className="line-clamp-1">{event.organizerName}</span>
                               </div>

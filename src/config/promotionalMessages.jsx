@@ -1,98 +1,93 @@
 // config/promotionalMessages.js
-import { 
-  Rocket, 
-  Star, 
-  TrendingUp, 
-  Gift, 
-  Zap, 
-  Users, 
-  Calendar, 
-  MapPin, 
-  Coins, 
-  Heart, 
-  Trophy, 
-  Crown, 
+//
+// Bannières promotionnelles. RÈGLE : n'annoncer que des gains et des services
+// qui existent réellement dans l'application (voir server/rpc.mjs). Pas de
+// chiffres inventés (« 5 000 vues = 50 000 F CFA », « gains garantis »…) :
+// les commissions et frais sont réglés par l'admin (onglet Config) ou par
+// l'organisateur, donc on ne cite que les taux fixés dans le code.
+import {
+  Rocket,
+  Star,
+  TrendingUp,
+  Gift,
+  Zap,
+  Users,
+  Calendar,
+  MapPin,
+  Coins,
+  Heart,
+  Trophy,
   Globe,
-  Flag,
   Building,
-  Award,
-  BadgeCheck,
-  Target,
-  Banknote,
-  Calculator,
-  BarChart3,
   BookOpen,
-  ShoppingCart,
   Ticket,
   Vote,
-  Store
+  Store,
+  Wallet,
+  ScanLine,
+  BadgePercent,
+  PlayCircle
 } from 'lucide-react';
 
+const ALL = ['user', 'organizer', 'admin', 'super_admin'];
+const ORGA = ['organizer', 'admin', 'super_admin'];
+
 export const promotionalMessages = {
-  // Page d'accueil - Messages généraux
+  // Page d'accueil : les vraies opportunités en rejoignant BonPlanInfos
   '/': [
     {
-      icon: <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🚀 Créez & Gagnez !",
-      description: "5 000 vues = 50 000 F CFA. Vos événements vous rapportent de l'argent !",
-      button: "Commencer",
+      icon: <Ticket className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "🎫 Vendez vos billets en ligne",
+      description: "Billetterie, votes, tombolas, stands : vos ventes arrivent dans votre portefeuille, retrait par Mobile Money.",
+      button: "Créer un événement",
       color: "from-purple-500 to-pink-500",
       action: () => window.location.href = '/create-event',
-      targetUserTypes: ['organizer', 'user', 'admin', 'super_admin']
+      targetUserTypes: ALL
     },
     {
-      icon: <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "📈 Viralisez = Argent !",
-      description: "1 partage = 10 F CFA. Multipliez vos revenus automatiquement !",
-      button: "Booster",
-      color: "from-green-500 to-blue-500",
-      action: () => window.location.href = '/boost',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
-    },
-    {
-      icon: <Coins className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "💰 Tout est monétisé !",
-      description: "Vues, likes, partages = Argent. 10K interactions = 100K FCFA !",
-      button: "Gagner",
+      icon: <BadgePercent className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "💼 Devenez vendeur de billets",
+      description: "Avec votre code vendeur, touchez une commission sur chaque billet vendu. Le taux est fixé par l'organisateur.",
+      button: "Voir les événements",
       color: "from-yellow-500 to-orange-500",
-      action: () => window.location.href = '/create-event',
-      targetUserTypes: ['organizer', 'user', 'admin', 'super_admin']
+      action: () => window.location.href = '/events?filter=with_promo',
+      targetUserTypes: ALL
     },
     {
-      icon: <Calculator className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🧮 Gains garantis !",
-      description: "500 vues + 200 likes = 7 500 F CFA. Plus c'est populaire, plus vous gagnez !",
-      button: "Calculer",
+      icon: <Gift className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "🎁 Partagez votre coupon",
+      description: "Gagnez 2 % sur les recharges de pièces de vos amis qui utilisent votre coupon.",
+      button: "Mes coupons",
+      color: "from-green-500 to-blue-500",
+      action: () => window.location.href = '/coupons',
+      targetUserTypes: ALL
+    },
+    {
+      icon: <ScanLine className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "🛂 Entrées contrôlées",
+      description: "Scan des billets à l'entrée, et nos hôtesses gèrent vos entrées si vous n'avez pas de comité d'accueil.",
+      button: "Organiser",
       color: "from-blue-500 to-cyan-500",
       action: () => window.location.href = '/create-event',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     },
     {
-      icon: <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "📊 Audience = Revenus",
-      description: "1 000 followers = 10K-50K F CFA/événement. Développez votre communauté !",
-      button: "Développer",
+      icon: <Globe className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "🌍 Devenez partenaire",
+      description: "Représentez BonPlanInfos dans votre pays ou votre ville. Conditions détaillées dans le contrat.",
+      button: "En savoir plus",
       color: "from-teal-500 to-green-500",
-      action: () => window.location.href = '/boost',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
-    },
-    {
-      icon: <Star className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "⭐ Devenez une star !",
-      description: "Vos événements vus par toute la ville. Montrez votre talent !",
-      button: "Briller",
-      color: "from-yellow-500 to-orange-500",
-      action: () => window.location.href = '/create-event',
-      targetUserTypes: ['organizer', 'user', 'admin', 'super_admin']
+      action: () => window.location.href = '/marketing',
+      targetUserTypes: ALL
     },
     {
       icon: <Users className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "👥 Communauté = Pouvoir",
-      description: "Rassemblez vos fans et créez des événements inoubliables !",
-      button: "Rassembler",
+      title: "👥 Rassemblez votre public",
+      description: "Concerts, concours, foires : publiez votre événement et partagez-le en un clic.",
+      button: "Créer",
       color: "from-blue-500 to-cyan-500",
       action: () => window.location.href = '/create-event',
-      targetUserTypes: ['organizer', 'user', 'admin', 'super_admin']
+      targetUserTypes: ALL
     }
   ],
 
@@ -101,20 +96,20 @@ export const promotionalMessages = {
     {
       icon: <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />,
       title: "🗺️ Découvrez l'inattendu",
-      description: "Événements uniques près de chez vous. Soyez surpris !",
+      description: "Événements et lieux près de chez vous. Laissez-vous surprendre !",
       button: "Explorer",
       color: "from-indigo-500 to-purple-500",
       action: () => window.location.href = '/events',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
+      targetUserTypes: ALL
     },
     {
       icon: <Heart className="w-4 h-4 sm:w-5 sm:h-5" />,
       title: "❤️ Votre passion vous attend",
-      description: "Des événements qui correspondent à vos passions. Trouvez-les !",
+      description: "Filtrez par catégorie, pays et ville pour trouver vos sorties.",
       button: "Découvrir",
       color: "from-pink-500 to-rose-500",
       action: () => window.location.href = '/events',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
+      targetUserTypes: ALL
     }
   ],
 
@@ -123,11 +118,11 @@ export const promotionalMessages = {
     {
       icon: <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />,
       title: "📅 Ne manquez rien !",
-      description: "Des centaines d'événements vous attendent. Inscrivez-vous !",
-      button: "Voir tout",
+      description: "Créez votre compte gratuit pour garder vos billets et suivre vos événements.",
+      button: "Créer mon compte",
       color: "from-teal-500 to-green-500",
-      action: () => window.location.href = '/events',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
+      action: () => window.location.href = '/auth',
+      targetUserTypes: ALL
     },
     {
       icon: <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />,
@@ -136,7 +131,7 @@ export const promotionalMessages = {
       button: "Voir les tops",
       color: "from-amber-500 to-orange-500",
       action: () => window.location.href = '/events?filter=popular',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
+      targetUserTypes: ALL
     }
   ],
 
@@ -144,21 +139,21 @@ export const promotionalMessages = {
   '/create-event': [
     {
       icon: <Zap className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "⚡ Boostez votre événement !",
-      description: "Donnez un coup de projecteur dès le départ. 10x plus de visibilité !",
+      title: "⚡ Boostez votre événement",
+      description: "Mettez votre événement en avant dans les événements sponsorisés.",
       button: "Booster",
       color: "from-yellow-500 to-red-500",
       action: () => window.location.href = '/boost',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     },
     {
-      icon: <Crown className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "👑 Devenez un pro",
-      description: "Nos outils vous aident à créer des événements mémorables !",
+      icon: <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "📚 Besoin d'aide ?",
+      description: "Le guide d'utilisation explique chaque type d'événement pas à pas.",
       button: "Apprendre",
       color: "from-purple-500 to-indigo-500",
-      action: () => window.location.href = '/how-it-works',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      action: () => window.location.href = '/guide-utilisation',
+      targetUserTypes: ORGA
     }
   ],
 
@@ -166,52 +161,34 @@ export const promotionalMessages = {
   '/boost': [
     {
       icon: <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "📈 5x plus de participants !",
-      description: "Les événements boostés attirent 5x plus de monde. Statistiques réelles !",
-      button: "Voir stats",
+      title: "📈 Plus de visibilité",
+      description: "Un événement boosté apparaît dans les événements sponsorisés de l'accueil.",
+      button: "Booster",
       color: "from-green-500 to-emerald-500",
       action: () => window.location.href = '/boost',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
-    },
-    {
-      icon: <Coins className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "💰 3x retour sur investissement",
-      description: "Chaque pièce investie rapporte 3x en visibilité. Calculer votre ROI !",
-      button: "Calculer ROI",
-      color: "from-yellow-500 to-amber-500",
-      action: () => window.location.href = '/boost',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     }
   ],
 
-  // Page du portefeuille
+  // Page des packs de pièces
   '/packs': [
     {
-      icon: <Gift className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🎁 Pièces gratuites !",
-      description: "Gagnez des pièces en regardant des vidéos. Actions simples !",
-      button: "Gagner",
+      icon: <PlayCircle className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "🎁 Pièces offertes",
+      description: "Regardez la vidéo du jour pour recevoir des pièces.",
+      button: "Voir",
       color: "from-red-500 to-pink-500",
-      action: () => window.location.href = '/packs',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
+      action: () => window.location.href = '/',
+      targetUserTypes: ALL
     },
     {
-      icon: <Star className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "⭐ Devenez premium",
-      description: "Avantages exclusifs. Boostez gratuitement vos événements !",
-      button: "Découvrir",
-      color: "from-blue-500 to-cyan-500",
-      action: () => window.location.href = '/pricing',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
-    },
-    {
-      icon: <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🛒 -30% offre limitée !",
-      description: "Économisez 30% sur les packs. Dernière chance !",
-      button: "Profiter",
+      icon: <Coins className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "🪙 Rechargez en pièces",
+      description: "Les pièces servent à voter, acheter des tickets de tombola et booster vos événements.",
+      button: "Recharger",
       color: "from-green-500 to-teal-500",
       action: () => window.location.href = '/packs',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
+      targetUserTypes: ALL
     }
   ],
 
@@ -219,88 +196,43 @@ export const promotionalMessages = {
   '/profile': [
     {
       icon: <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🚀 Optimisez votre profil",
-      description: "Profil complet = Plus de participants. Attirez votre audience !",
-      button: "Optimiser",
+      title: "🚀 Complétez votre profil",
+      description: "Pays et ville renseignés = les événements près de chez vous en premier.",
+      button: "Compléter",
       color: "from-purple-500 to-pink-500",
-      action: () => window.location.href = '/profile',
-      targetUserTypes: ['organizer', 'user', 'admin', 'super_admin']
+      action: () => window.location.href = '/settings',
+      targetUserTypes: ALL
     },
     {
-      icon: <Users className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "👥 Développez votre réseau",
-      description: "Connectez-vous avec d'autres passionnés. Créez ensemble !",
-      button: "Réseauter",
+      icon: <Wallet className="w-4 h-4 sm:w-5 sm:h-5" />,
+      title: "👛 Suivez vos gains",
+      description: "Ventes, commissions de vendeur et coupons : tout est dans vos transactions.",
+      button: "Voir",
       color: "from-green-500 to-teal-500",
-      action: () => window.location.href = '/discover',
-      targetUserTypes: ['organizer', 'user', 'admin', 'super_admin']
+      action: () => window.location.href = '/profile',
+      targetUserTypes: ALL
     }
   ],
 
-  // Page Marketing
+  // Page Marketing / partenariat
   '/marketing': [
     {
       icon: <Globe className="w-4 h-4 sm:w-5 sm:h-5" />,
       title: "🌍 Partenaire officiel",
-      description: "Licence exclusive. Représentez-nous dans votre région !",
+      description: "Représentez BonPlanInfos dans votre zone, sous licence.",
       button: "Postuler",
       color: "from-blue-500 to-indigo-500",
       action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Flag className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🚩 Monopole territorial",
-      description: "Soyez le seul représentant officiel. Zone exclusive !",
-      button: "Voir zones",
-      color: "from-red-500 to-orange-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Banknote className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "💵 Revenus passifs",
-      description: "Commissions sur événements + packs + boosting. Multiple revenus !",
-      button: "Voir gains",
-      color: "from-green-500 to-emerald-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
+      targetUserTypes: ALL
     },
     {
       icon: <Building className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🏢 Votre entreprise",
-      description: "Construisez votre business sous marque reconnue. Formation incluse !",
-      button: "Démarrer",
+      title: "🏢 Développez votre activité",
+      description: "Accompagnez les organisateurs de votre zone. Rémunération selon le contrat de partenariat.",
+      button: "Lire le contrat",
       color: "from-purple-500 to-pink-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Award className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🏆 30% commissions",
-      description: "Niveau Diamond = 30% de commissions. Plus vous développez, plus vous gagnez !",
-      button: "Voir niveaux",
-      color: "from-yellow-500 to-amber-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Target className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🎯 Marché africain",
-      description: "1,3 milliard de personnes. Événementiel digital en explosion !",
-      button: "Cibler",
-      color: "from-orange-500 to-red-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <BadgeCheck className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "✅ Certifié officiel",
-      description: "Statut partenaire certifié. Crédibilité et notoriété !",
-      button: "Certifier",
-      color: "from-green-500 to-teal-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
+      action: () => window.location.href = '/contrat-partenariat',
+      targetUserTypes: ALL
     }
   ],
 
@@ -308,39 +240,12 @@ export const promotionalMessages = {
   '/partner-signup': [
     {
       icon: <Globe className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🌍 Licence internationale",
-      description: "Ambassadeur officiel. Droits territoriaux protégés !",
-      button: "Demander licence",
+      title: "🌍 Licence de zone",
+      description: "Les droits, obligations et la rémunération sont détaillés dans le contrat.",
+      button: "Lire le contrat",
       color: "from-blue-500 to-indigo-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Banknote className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "💰 1M FCFA/mois possible",
-      description: "Preuves de revenus disponibles. Modèle économique éprouvé !",
-      button: "Voir preuves",
-      color: "from-green-500 to-emerald-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Award className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🏆 Top partenaires >500K/mois",
-      description: "Rejoignez le classement. Devenez la prochaine success story !",
-      button: "Voir classement",
-      color: "from-yellow-500 to-orange-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
-    },
-    {
-      icon: <Building className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🏢 Franchise accessible",
-      description: "Agence événementielle sous licence. Investissement raisonnable !",
-      button: "Découvrir",
-      color: "from-purple-500 to-indigo-500",
-      action: () => window.location.href = '/partner-signup',
-      targetUserTypes: ['organizer', 'admin', 'super_admin', 'user']
+      action: () => window.location.href = '/contrat-partenariat',
+      targetUserTypes: ALL
     }
   ],
 
@@ -349,20 +254,11 @@ export const promotionalMessages = {
     {
       icon: <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />,
       title: "📚 Devenez expert",
-      description: "Maîtrisez toutes les fonctionnalités. Optimisez vos résultats !",
+      description: "Maîtrisez toutes les fonctionnalités, pas à pas.",
       button: "Apprendre",
       color: "from-green-500 to-emerald-500",
       action: () => window.location.href = '/guide-utilisation',
-      targetUserTypes: ['user', 'organizer', 'admin', 'super_admin']
-    },
-    {
-      icon: <Star className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "⭐ Astuces de pro",
-      description: "Secrets pour événements à succès. Augmentez vos chances !",
-      button: "Découvrir",
-      color: "from-yellow-500 to-amber-500",
-      action: () => window.location.href = '/guide-utilisation',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ALL
     }
   ],
 
@@ -370,60 +266,60 @@ export const promotionalMessages = {
   '/create-simple-event': [
     {
       icon: <Zap className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "⚡ Simple & efficace",
-      description: "Créez en 2 min. Formulaire simplifié pour débutants !",
+      title: "⚡ Simple & rapide",
+      description: "Publiez un événement gratuit en quelques minutes.",
       button: "Créer",
       color: "from-blue-500 to-cyan-500",
       action: () => window.location.href = '/create-simple-event',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     }
   ],
 
   '/create-raffle-event': [
     {
       icon: <Ticket className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🎫 Tombola = Excitant !",
-      description: "Générez un engouement fou. Lots attractifs !",
+      title: "🎫 Tombola transparente",
+      description: "Tirage au sort aléatoire : chaque ticket a la même chance de gagner.",
       button: "Lancer",
       color: "from-green-500 to-emerald-500",
       action: () => window.location.href = '/create-raffle-event',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     }
   ],
 
   '/create-voting-event': [
     {
       icon: <Vote className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🗳️ Faites participer",
-      description: "Interaction forte avec communauté. Engagement garanti !",
-      button: "Créer vote",
+      title: "🗳️ Faites voter votre public",
+      description: "Votes payants en pièces ou par Mobile Money, classement en direct.",
+      button: "Créer un vote",
       color: "from-blue-500 to-indigo-500",
       action: () => window.location.href = '/create-voting-event',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     }
   ],
 
   '/create-stand-event': [
     {
       icon: <Store className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🏪 Stands = Revenus",
-      description: "90% pour vous, 10% pour nous. Générez des revenus en ligne !",
+      title: "🏪 Louez vos stands en ligne",
+      description: "Les exposants réservent et paient en ligne, le montant arrive dans votre portefeuille.",
       button: "Louer",
       color: "from-orange-500 to-amber-500",
       action: () => window.location.href = '/create-stand-event',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     }
   ],
 
   '/create-ticketing-event': [
     {
       icon: <Ticket className="w-4 h-4 sm:w-5 sm:h-5" />,
-      title: "🎫 Billetterie = Ventes",
-      description: "90% pour vous. Vendez en ligne facilement. Sécurisé !",
+      title: "🎫 Billetterie sécurisée",
+      description: "Billets avec QR code, scan à l'entrée, et vendeurs avec code promo pour vendre plus.",
       button: "Vendre",
       color: "from-teal-500 to-green-500",
       action: () => window.location.href = '/create-ticketing-event',
-      targetUserTypes: ['organizer', 'admin', 'super_admin']
+      targetUserTypes: ORGA
     }
   ]
 };
@@ -431,7 +327,7 @@ export const promotionalMessages = {
 // Routes qui doivent afficher des bannières promotionnelles
 export const promotionalRoutes = [
   '/',
-  '/discover', 
+  '/discover',
   '/events',
   '/create-event',
   '/boost',

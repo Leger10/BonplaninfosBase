@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getEventTypeLabel } from '@/lib/eventTypeLabels';
 import {
   Dialog,
   DialogContent,
@@ -423,7 +424,7 @@ const SecretaryRefundModal = ({ isOpen, onClose, secretaryId, country, onSuccess
                           </div>
                         </div>
                         <Badge variant="outline" className="bg-blue-900/50 text-blue-300 border-blue-700">
-                          {event.event_type}
+                          {getEventTypeLabel(event.event_type)}
                         </Badge>
                       </div>
                     </div>

@@ -349,9 +349,19 @@ app.get('/api/placeholder/:w/:h', (req, res) => {
 // Build statique (production)
 const DIST = path.join(ROOT, 'dist');
 if (fs.existsSync(DIST)) {
-  app.use(express.static(DIST));
+  // Les fichiers de /assets portent un hash dans leur nom (index-XXXX.js) :
+  // ils ne changent jamais, le navigateur peut les garder un an. Avant, tout
+  // était servi en max-age=0 et le bundle (1,3 Mo) était revalidé à chaque
+  // visite. index.html reste toujours revalidé pour voir les nouveaux déploiements.
+  app.use('/assets', express.static(path.join(DIST, 'assets'), { immutable: true, maxAge: '365d' }));
+  app.use(express.static(DIST, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) res.set('Cache-Control', 'no-cache');
+    },
+  }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/media') || req.path.startsWith('/storage/')) return next();
+    res.set('Cache-Control', 'no-cache');
     res.sendFile(path.join(DIST, 'index.html'));
   });
 }

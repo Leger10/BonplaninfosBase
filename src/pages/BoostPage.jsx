@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { getEventTypeLabel } from '@/lib/eventTypeLabels';
 import { motion } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -149,7 +150,7 @@ const BoostPage = () => {
         // Formater pour le Select
         const formattedEvents = eligibleEvents.map((event) => ({
           value: event.id,
-          label: `${event.title} (${event.event_type})`,
+          label: `${event.title} (${getEventTypeLabel(event.event_type)})`,
           event,
           isPromoted: event.is_promoted && event.promoted_until > now,
         }));
@@ -528,7 +529,7 @@ const BoostPage = () => {
                                 {selectedEvent.title}
                               </h4>
                               <p className="text-sm text-muted-foreground">
-                                Type: {selectedEvent.event_type}
+                                Type: {getEventTypeLabel(selectedEvent.event_type)}
                               </p>
                               {selectedEvent.is_promoted && (
                                 <Badge variant="secondary" className="mt-2">

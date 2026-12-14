@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { getEventTypeLabel } from '@/lib/eventTypeLabels';
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -2014,7 +2015,7 @@ const EventDetailPage = () => {
               <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-black/70 to-transparent pointer-events-none" />
               <div className="absolute top-4 left-4 z-20">
                 <Badge className="bg-black/60 backdrop-blur-sm text-white border-white/20 text-sm px-3 py-1.5">
-                  {event.category?.name || event.event_type}
+                  {event.category?.name || getEventTypeLabel(event.event_type)}
                 </Badge>
               </div>
               <TikTokActionButtons
