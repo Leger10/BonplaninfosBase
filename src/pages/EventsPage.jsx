@@ -135,7 +135,7 @@ const EventsPage = () => {
           catRes = categoriesRes;
         }
       }
-      setEvents((validEvents || []).filter(event => event && event.id));
+      setEvents((validEvents || []).filter(event => event && event.id && event.is_active !== false && event.is_active !== 0));
       setCategories(catRes || []);
     } catch (error) {
       console.error("Error refreshing events:", error);
@@ -222,7 +222,7 @@ const EventsPage = () => {
         catRows = categoriesRes.data || [];
       }
 
-      setEvents((validEvents || []).filter(event => event && event.id));
+      setEvents((validEvents || []).filter(event => event && event.id && event.is_active !== false && event.is_active !== 0));
       setCategories(catRows || []);
     } catch (error) {
       console.error("Error fetching events:", error);
