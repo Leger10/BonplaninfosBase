@@ -70,8 +70,8 @@
     "register": {
       "meta_title": "Inscription",
       "meta_description": "Créez un compte sur BonPlanInfos et commencez à découvrir les meilleurs plans.",
-      "title": "Connectez-vous ici",
-      "subtitle": "Créez votre compte.",
+      "title": "Créer un compte",
+      "subtitle": "C'est gratuit et rapide.",
       "button": "S'inscrire",
       "country_city_required": "Veuillez sélectionner un pays et une ville.",
       "switch_text": "Déjà un compte ?",
@@ -91,8 +91,8 @@
     "select_city_placeholder": "Sélectionnez votre ville",
     "choose_role": "Choisir un rôle",
     "choose_role_placeholder": "Choisissez votre rôle",
-    "role_user": "Utilisateur( ne peut pas publier d'événements )",
-    "role_organizer": "Organisateur( peut publier des événements )",
+    "role_user": "Utilisateur (ne peut pas publier d'événements)",
+    "role_organizer": "Organisateur (peut publier des événements)",
     "email": "Email",
     "password": "Mot de passe",
     "referral_code_optional": "Code de parrainage (Optionnel)"
