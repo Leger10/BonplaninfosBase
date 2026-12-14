@@ -1071,7 +1071,10 @@ const RaffleDrawSystem = ({ raffleData, eventData, isOrganizer, onDrawComplete, 
         if (raffleData?.status === 'completed') {
             fetchWinners();
         }
-    }, [raffleData]);
+        // Dépendre de l'id et du statut, pas de l'objet : le parent recrée
+        // raffleData à chaque rafraîchissement, ce qui relançait le chargement
+        // en boucle (podium qui ne finissait jamais de s'afficher).
+    }, [raffleData?.id, raffleData?.status]);
 
     // Calculer si le tirage peut être lancé
     const canLaunchDraw = useMemo(() => {
