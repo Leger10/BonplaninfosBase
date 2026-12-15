@@ -464,11 +464,11 @@ const TicketingInterface = ({
       setIsCheckingBalance(true);
       try {
         const balances = await CoinService.getWalletBalances(user.id);
-        setUserBalance(balances.coin_balance);
+        setUserBalance(Number(balances?.coin_balance) || 0);
       } catch (error) {
         console.error("Error fetching user balance:", error);
         if (userProfile?.coin_balance !== undefined) {
-          setUserBalance(userProfile.coin_balance);
+          setUserBalance(Number(userProfile.coin_balance) || 0);
         }
       } finally {
         setIsCheckingBalance(false);
@@ -478,7 +478,7 @@ const TicketingInterface = ({
     if (showCheckoutModal || showCartDetails) {
       fetchUserBalance();
     } else if (userProfile?.coin_balance !== undefined) {
-      setUserBalance(userProfile.coin_balance);
+      setUserBalance(Number(userProfile.coin_balance) || 0);
     }
   }, [user, showCheckoutModal, showCartDetails, userProfile]);
 
@@ -1281,7 +1281,7 @@ const TicketingInterface = ({
       forceRefresh();
 
       const newBalance = await CoinService.getWalletBalances(user.id);
-      setUserBalance(newBalance.coin_balance);
+      setUserBalance(Number(newBalance?.coin_balance) || 0);
 
       toast({
         title: "Commande validee ! 🎉",
