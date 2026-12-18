@@ -818,12 +818,12 @@ const VerificationStatsDialog = ({ isOpen, onClose, eventId, organizerId }) => {
                 ticketsByDateStatus[formattedDate].total++;
                 
                 if (t.status === 'active') {
+                  // Un billet actif est vendu, avec ou sans compte (achat
+                  // Mobile Money) : avant, les billets sans compte étaient
+                  // comptés « disponibles » et « Vendus » contredisait le total.
                   ticketsByDateStatus[formattedDate].active++;
-                  if (t.user_id === null || t.user_id === '') {
-                    ticketsByDateStatus[formattedDate].available++;
-                  } else {
-                    ticketsByDateStatus[formattedDate].sold++;
-                  }
+                  ticketsByDateStatus[formattedDate].available++;
+                  ticketsByDateStatus[formattedDate].sold++;
                 } else if (t.status === 'used' || t.status === 'exited') {
                   ticketsByDateStatus[formattedDate].used++;
                   ticketsByDateStatus[formattedDate].sold++;
@@ -1157,8 +1157,8 @@ const VerificationStatsDialog = ({ isOpen, onClose, eventId, organizerId }) => {
                           />
                         </div>
                         <div className="flex justify-between text-[8px] text-gray-500">
-                          <span className="text-green-400">✅ Disponibles: {available}</span>
-                          <span className="text-blue-400">💰 Vendus: {sold}</span>
+                          <span className="text-green-400">🎟️ Pas encore entrés : {available}</span>
+                          <span className="text-blue-400">💰 Vendus : {sold}</span>
                           <span className="text-gray-500">📊 Total: {total}</span>
                         </div>
                       </div>

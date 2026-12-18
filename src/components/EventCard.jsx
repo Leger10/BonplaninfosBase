@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { getEventTypeLabel } from '@/lib/eventTypeLabels';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, Users, Eye, Zap, Clock, Sparkles, User } from 'lucide-react';
+import { Calendar, MapPin, Eye, Zap, Clock, Sparkles, User, Heart } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import EventCountdown from '@/components/EventCountdown';
@@ -204,7 +204,7 @@ const EventCard = ({ event, onClick }) => {
                     {event.views_count || 0}
                 </div>
                 <div className="flex items-center text-xs text-gray-400" title="Interactions">
-                    <Users className="w-3 h-3 mr-1" />
+                    <Heart className="w-3 h-3 mr-1" />
                     {event.interactions_count || 0}
                 </div>
               </div>

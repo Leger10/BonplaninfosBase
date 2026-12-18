@@ -631,12 +631,14 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
         .eq("event_id", event.id)
         .maybeSingle();
 
-      const totalVoteCount = (existingVote?.vote_count || 0) + voteCount;
+      // Lu APRÈS cast_votes : le total inclut déjà les voix qu'on vient
+      // d'ajouter (avant, elles étaient comptées deux fois : « Total: 6 voix »).
+      const totalVoteCount = Math.max(existingVote?.vote_count || 0, voteCount);
       setCandidateVoteCount(candidateVoteCount + voteCount);
 
       toast({
         title: "🎉 Vote enregistré !",
-        description: `Vous avez ajouté ${voteCount} voix à ${candidate.name} (${totalCostPi} pièces = ${(totalCostPi * coinRate).toLocaleString("fr-FR")} FCFA). Total: ${totalVoteCount} voix.`,
+        description: `Vous avez ajouté ${voteCount} voix à ${candidate.name} (${totalCostPi} pièces = ${(totalCostPi * coinRate).toLocaleString("fr-FR")} FCFA). Tes voix pour ce candidat : ${totalVoteCount}.`,
         className: "bg-gradient-to-r from-green-600 to-emerald-600 text-white",
       });
 
