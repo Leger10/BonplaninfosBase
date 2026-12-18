@@ -304,14 +304,23 @@ export const PromoCodeGenerator = ({
     }
   };
 
-  const copyToClipboard = () => {
-    if (generatedCode) {
-      navigator.clipboard.writeText(generatedCode);
+  const copyToClipboard = async () => {
+    if (!generatedCode) return;
+    // « Copié ! » ne s'affiche que si la copie a vraiment réussi (le
+    // presse-papier peut être refusé par le navigateur).
+    try {
+      await navigator.clipboard.writeText(generatedCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       toast({
-        title: "Copie !",
-        description: "Code copie dans le presse-papier",
+        title: "Copié !",
+        description: "Code copié dans le presse-papier",
+      });
+    } catch {
+      toast({
+        title: "Copie impossible",
+        description: `Ton navigateur a bloqué la copie. Note ton code : ${generatedCode}`,
+        variant: "destructive",
       });
     }
   };
