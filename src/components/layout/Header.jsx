@@ -14,7 +14,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
-import { Menu, User, Wallet, LogOut, PlusCircle, Home, Compass, Calendar, HeartHandshake as Handshake, Tag } from 'lucide-react';
+import { Menu, User, Wallet, LogOut, PlusCircle, Home, Compass, Calendar, HeartHandshake as Handshake, Tag, Smartphone } from 'lucide-react';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import PWAInstallGuide from '@/components/PWAInstallGuide';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
 import { cn } from '@/lib/utils';
@@ -72,7 +74,7 @@ const UserMenu = ({ user, userProfile, handleLogout }) => {
   );
 };
 
-const MobileMenu = ({ navLinks, user, userProfile, handleLogout, isMenuOpen, setMenuOpen }) => {
+const MobileMenu = ({ navLinks, user, userProfile, handleLogout, isMenuOpen, setMenuOpen, onInstall, isInstalled }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -122,6 +124,19 @@ const MobileMenu = ({ navLinks, user, userProfile, handleLogout, isMenuOpen, set
                 {t('nav.create_event')}
               </Button>
             )}
+            {/* Installer l'application : toujours accessible (avant, le guide
+                n'apparaissait qu'une fois, dans un popup qu'on ne retrouvait plus
+                après « Plus tard », surtout sur iPhone). */}
+            {!isInstalled && (
+              <Button
+                variant="ghost"
+                className="justify-start text-base h-11 text-primary"
+                onClick={() => { setMenuOpen(false); onInstall?.(); }}
+              >
+                <Smartphone className="mr-3 h-5 w-5" />
+                Installer l'application
+              </Button>
+            )}
             {/* Ajout du lien Mes coupons */}
             {user && (
               <Button
@@ -156,6 +171,7 @@ const Header = () => {
   const { userProfile } = useData();
   const navigate = useNavigate();
   const [isMenuOpen, setMenuOpen] = React.useState(false);
+  const { isInstalled, triggerInstall, showGuide, closeGuide } = useInstallPrompt();
 
   const navLinks = [
     { name: 'nav.home', path: '/', icon: Home },
@@ -174,6 +190,8 @@ const Header = () => {
         <div className="flex items-center gap-6">
           <div className="md:hidden">
             <MobileMenu
+              onInstall={triggerInstall}
+              isInstalled={isInstalled}
               navLinks={navLinks}
               user={user}
               userProfile={userProfile}
@@ -240,6 +258,7 @@ const Header = () => {
           )}
         </div>
       </div>
+      <PWAInstallGuide isOpen={showGuide} onClose={closeGuide} />
     </header>
   );
 };

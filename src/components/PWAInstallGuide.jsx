@@ -24,7 +24,7 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
 
   const IosGuide = () => (
     <div className="space-y-5">
-      <Step icon={<Share className="w-6 h-6 text-blue-500" />} text="Appuyez sur le bouton **Partager** dans Safari." />
+      <Step icon={<Share className="w-6 h-6 text-blue-500" />} text="Dans Safari, appuyez sur **Partager** (le carré avec une flèche vers le haut)." />
       <Step icon={<PlusSquare className="w-6 h-6 text-green-500" />} text="Faites défiler et sélectionnez **Sur l'écran d'accueil**." />
       <Step icon={<div className="font-bold text-white bg-blue-600 px-3 py-1.5 rounded-md text-sm">Ajouter</div>} text="Appuyez sur **Ajouter** en haut à droite." />
     </div>
@@ -33,7 +33,7 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
   const AndroidGuide = () => (
     <div className="space-y-5">
       <Step icon={<MoreVertical className="w-6 h-6 text-gray-300" />} text="Appuyez sur le **menu à trois points** (⋮) de Chrome." />
-      <Step icon={<Download className="w-6 h-6 text-blue-500" />} text="Sélectionnez **Installer l'application**." />
+      <Step icon={<Download className="w-6 h-6 text-blue-500" />} text="Sélectionnez **Installer l'application** ou **Ajouter à l'écran d'accueil**." />
       <Step icon={<div className="font-bold text-white bg-green-600 px-3 py-1.5 rounded-md text-sm">Installer</div>} text="Confirmez l'installation." />
     </div>
   );
@@ -71,9 +71,18 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
               <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
                 Installer l'application
               </h3>
-              <p className="text-sm text-gray-400 mt-1">
-                {os === 'ios' ? 'Sur iPhone / iPad' : os === 'android' ? 'Sur Android' : 'Sur ordinateur'}
-              </p>
+              {/* Choix du téléphone : on peut aider quelqu'un qui a un autre appareil. */}
+              <div className="mt-4 grid grid-cols-3 gap-1 p-1 bg-white/5 rounded-xl">
+                {[['ios', 'iPhone'], ['android', 'Android'], ['desktop', 'Ordinateur']].map(([k, label]) => (
+                  <button
+                    key={k}
+                    onClick={() => setOs(k)}
+                    className={`py-2 rounded-lg text-sm font-semibold transition-all ${os === k ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {os === 'ios' && <IosGuide />}
