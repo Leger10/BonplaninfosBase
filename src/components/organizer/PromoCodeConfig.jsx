@@ -22,7 +22,7 @@ export const PromoCodeConfig = ({
   const [enabled, setEnabled] = useState(initialConfig?.enabled || false);
   const [discountType, setDiscountType] = useState(initialConfig?.discount_type || 'fixed');
   const [discountValue, setDiscountValue] = useState(initialConfig?.discount_value || 0);
-  const [commissionRate, setCommissionRate] = useState(initialConfig?.commission_rate || 30);
+  const [commissionRate, setCommissionRate] = useState(initialConfig?.commission_rate ?? 10);
   const [usageLimit, setUsageLimit] = useState(initialConfig?.usage_limit?.toString() || '');
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -163,7 +163,7 @@ export const PromoCodeConfig = ({
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-2">
             <Tag className="w-5 h-5 text-primary" />
-            <CardTitle className="text-lg">Codes de reduction</CardTitle>
+            <CardTitle className="text-lg">Codes de réduction</CardTitle>
           </div>
           {!readOnly && (
             <div className="flex items-center gap-2">
@@ -183,9 +183,9 @@ export const PromoCodeConfig = ({
       {enabled && (
         <CardContent className="space-y-4 pt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Type de reduction */}
+            {/* Type de réduction */}
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Type de reduction</Label>
+              <Label className="text-sm font-medium">Type de réduction</Label>
               <div className="flex gap-4">
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -218,10 +218,10 @@ export const PromoCodeConfig = ({
               </div>
             </div>
 
-            {/* Valeur de la reduction */}
+            {/* Valeur de la réduction */}
             <div className="space-y-2">
               <Label className="text-sm font-medium">
-                Valeur de la reduction
+                Valeur de la réduction
                 {discountType === 'percentage' ? ' (%)' : ' (FCFA)'}
               </Label>
               <div className="relative">
@@ -250,7 +250,7 @@ export const PromoCodeConfig = ({
             {/* Commission influenceur */}
             <div className="space-y-2">
               <Label className="text-sm font-medium">
-                Commission influenceur (%)
+                Commission du vendeur (%)
               </Label>
               <div className="relative">
                 <Input
@@ -268,7 +268,7 @@ export const PromoCodeConfig = ({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Commission versée à l'influenceur sur chaque vente avec son code
+                Commission versée au vendeur sur chaque vente faite avec son code
               </p>
             </div>
 
@@ -315,7 +315,7 @@ export const PromoCodeConfig = ({
                 </Badge>
               )}
               <Badge variant="outline" className="bg-green-500/10 text-green-600">
-                Commission: {commissionRate}%
+                Commission : {commissionRate} %
               </Badge>
               {usageLimit && (
                 <Badge variant="outline">
@@ -325,7 +325,7 @@ export const PromoCodeConfig = ({
             </div>
             {discountType === 'fixed' && (
               <p className="text-xs text-muted-foreground mt-2">
-                📌 Exemple: Un billet à 100 pièces (1000 FCFA) devient gratuit
+                📌 Exemple : un billet à {(Math.max(1000, Number(discountValue) * 5)).toLocaleString('fr-FR')} FCFA passe à {(Math.max(1000, Number(discountValue) * 5) - Number(discountValue)).toLocaleString('fr-FR')} FCFA avec le code
               </p>
             )}
           </div>

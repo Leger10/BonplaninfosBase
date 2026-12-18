@@ -70,7 +70,7 @@ export const OrganizerPromoStats = ({ eventId, isOwner }) => {
           <Users className="w-5 h-5 text-purple-400" />
         </div>
         <p className="text-2xl font-bold text-white">{stats.total_influencers}</p>
-        <p className="text-xs text-purple-300">Influenceurs actifs</p>
+        <p className="text-xs text-purple-300">Vendeurs actifs</p>
       </div>
       
       <div className="bg-gradient-to-br from-emerald-900/30 to-green-900/30 p-3 rounded-xl text-center border border-emerald-500/20">
@@ -330,7 +330,10 @@ export const PromoCodeGenerator = ({
       const discountText = eventConfig.discountType === 'fixed' 
         ? `${eventConfig.discountValue.toLocaleString()} FCFA` 
         : `${eventConfig.discountValue}%`;
-      const text = `Code promo pour "${eventTitle}" : ${generatedCode}\nBeneficiez d'une reduction de ${discountText} sur votre billetterie !`;
+      // Le lien de l'événement manquait : la personne recevait le code sans
+      // savoir où acheter son billet.
+      const eventUrl = eventId ? `${window.location.origin}/event/${eventId}` : window.location.origin;
+      const text = `🎟️ ${eventTitle}\nMon code promo : ${generatedCode}\nProfite de ${discountText} de réduction sur ton billet !\nAchète ici : ${eventUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
   };
@@ -397,7 +400,7 @@ export const PromoCodeGenerator = ({
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
           <Tag className="w-5 h-5 text-primary" />
-          Code de reduction influenceur
+          Ton code vendeur
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -539,7 +542,7 @@ export const PromoCodeGenerator = ({
                 onClick={toggleCodeStatus}
                 className="flex-1"
               >
-                {existingCode.is_active ? "Desactiver le code" : "Activer le code"}
+                {existingCode.is_active ? "Désactiver le code" : "Activer le code"}
               </Button>
               <Button
                 variant="outline"

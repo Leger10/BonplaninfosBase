@@ -2519,7 +2519,7 @@ const EventDetailPage = () => {
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-gray-400">
-                        Commission influenceur
+                        Commission vendeur
                       </span>
                       <span className="text-white font-medium">
                         {promoConfig.commission_rate}%
