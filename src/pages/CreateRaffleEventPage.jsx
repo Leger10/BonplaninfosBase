@@ -1,4 +1,6 @@
 // Pages/CreateRaffleEventPage.jsx
+import { ORGANIZER_CONTRACT_VERSION } from "@/components/organizer/OrganizerContractModal";
+import { useOrganizerContractAccepted } from "@/hooks/useOrganizerContractAccepted";
 import { dedupeCategories } from "@/lib/dedupeCategories";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -440,6 +442,7 @@ const CreateRaffleEventPage = () => {
   // Contract Modal State
   const [showContractModal, setShowContractModal] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  useOrganizerContractAccepted(user?.id, setTermsAccepted);
 
   // Taux de conversion
   const exchangeRates = {
@@ -843,7 +846,7 @@ const CreateRaffleEventPage = () => {
           is_online: formData.isOnline,
           cover_image: coverImageUrl,
           contract_accepted_at: new Date().toISOString(),
-          contract_version: "v1.0",
+          contract_version: ORGANIZER_CONTRACT_VERSION,
         })
         .select()
         .single();
@@ -866,7 +869,7 @@ const CreateRaffleEventPage = () => {
         event_id: newEventId,
         contract_type: "organizer",
         accepted_at: new Date().toISOString(),
-        contract_version: "v1.0",
+        contract_version: ORGANIZER_CONTRACT_VERSION,
       });
 
       // ============================================================

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { ORGANIZER_CONTRACT_VERSION } from "@/components/organizer/OrganizerContractModal";
 import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -271,7 +272,7 @@ const CreateSimpleEventPage = () => {
 
         // Contract metadata
         contract_accepted_at: new Date().toISOString(),
-        contract_version: "v1.0",
+        contract_version: ORGANIZER_CONTRACT_VERSION,
       };
 
       const { data, error } = await supabase

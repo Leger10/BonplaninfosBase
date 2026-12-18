@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, memo } from "react";
+import { ORGANIZER_CONTRACT_VERSION } from "@/components/organizer/OrganizerContractModal";
+import { useOrganizerContractAccepted } from "@/hooks/useOrganizerContractAccepted";
 import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -698,6 +700,7 @@ const CreateStandEventPage = () => {
   // Modal State
   const [showContractModal, setShowContractModal] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  useOrganizerContractAccepted(user?.id, setTermsAccepted);
   const [contractAcceptanceId, setContractAcceptanceId] = useState(null);
 
   // Form State
@@ -796,7 +799,7 @@ const CreateStandEventPage = () => {
           event_id: null,
           contract_type: "organizer",
           accepted_at: new Date().toISOString(),
-          contract_version: "v2.0",
+          contract_version: ORGANIZER_CONTRACT_VERSION,
         })
         .select()
         .single();
@@ -953,7 +956,7 @@ const CreateStandEventPage = () => {
         cover_image: coverImage || null,
         created_at: new Date().toISOString(),
         contract_accepted_at: new Date().toISOString(),
-        contract_version: "v2.0",
+        contract_version: ORGANIZER_CONTRACT_VERSION,
       };
 
       console.log("📝 Données de l'événement:", eventDataToInsert);
@@ -989,7 +992,7 @@ const CreateStandEventPage = () => {
             event_id: newEventId,
             contract_type: "organizer",
             accepted_at: new Date().toISOString(),
-            contract_version: "v2.0",
+            contract_version: ORGANIZER_CONTRACT_VERSION,
           });
         } catch (err) {
           console.warn("⚠️ Erreur insertion contrat:", err);

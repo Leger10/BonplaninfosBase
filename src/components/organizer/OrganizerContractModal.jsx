@@ -10,6 +10,9 @@ import { toast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
 import jsPDF from 'jspdf';
 
+// Version du texte : la changer fait re-signer le contrat une fois.
+export const ORGANIZER_CONTRACT_VERSION = 'v1.1';
+
 const CONTRACT_TEXT = `
 CONTRAT D'ORGANISATEUR D'ÉVÉNEMENT - BONPLANINFOS
 
@@ -29,11 +32,11 @@ ARTICLE 2 : ENGAGEMENTS DE L'ORGANISATEUR
 ARTICLE 3 : VÉRIFICATION COMMUNAUTAIRE ET RETRAITS
 3.1 Pour lutter contre la fraude, la Plateforme met en place un système de "Vérification Communautaire".
 3.2 Les fonds générés par l'événement (billetterie, votes, etc.) ne seront disponibles au retrait qu'après confirmation que l'événement a bien eu lieu.
-3.3 Cette confirmation nécessite la validation par au moins 5 membres de la communauté présents à l'événement ou pouvant attester de sa tenue.
+3.3 Cette confirmation nécessite la validation par au moins 3 membres de la communauté présents à l'événement ou pouvant attester de sa tenue (bloc « Vérification communautaire » de la page de l'événement).
 3.4 La Plateforme se réserve le droit de bloquer les fonds indéfiniment en cas de suspicion de fraude avérée ou d'absence de validation communautaire.
 
 ARTICLE 4 : COMMISSIONS ET FRAIS
-4.1 La Plateforme prélève une commission sur les transactions (voir grille tarifaire en vigueur).
+4.1 La Plateforme prélève une commission de 10 % sur chaque participation payante (billet, vote, tombola, stand) ; l'Organisateur perçoit 90 % des montants générés. Le détail figure dans la page « Documentation » du site (bonplaninfos.net/documentation).
 4.2 Les frais de retrait sont à la charge de l'Organisateur.
 
 ARTICLE 5 : RESPONSABILITÉ

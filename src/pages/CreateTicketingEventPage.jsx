@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { ORGANIZER_CONTRACT_VERSION } from "@/components/organizer/OrganizerContractModal";
+import { useOrganizerContractAccepted } from "@/hooks/useOrganizerContractAccepted";
 import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -173,6 +175,7 @@ const CreateTicketingEventPage = () => {
   // Contract Modal State
   const [showContractModal, setShowContractModal] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  useOrganizerContractAccepted(user?.id, setTermsAccepted);
   const [contractAcceptanceId, setContractAcceptanceId] = useState(null);
 
   // Promo Code Configuration State
@@ -488,7 +491,7 @@ const CreateTicketingEventPage = () => {
           event_id: null,
           contract_type: "organizer",
           accepted_at: new Date().toISOString(),
-          contract_version: "v1.0",
+          contract_version: ORGANIZER_CONTRACT_VERSION,
         })
         .select()
         .single();
@@ -590,7 +593,7 @@ const CreateTicketingEventPage = () => {
           is_public: isPublic,
           requires_approval: requiresApproval,
           contract_accepted_at: new Date().toISOString(),
-          contract_version: "v1.0",
+          contract_version: ORGANIZER_CONTRACT_VERSION,
         })
         .select()
         .single();
@@ -616,7 +619,7 @@ const CreateTicketingEventPage = () => {
             event_id: newEventId,
             contract_type: "organizer",
             accepted_at: new Date().toISOString(),
-            contract_version: "v1.0",
+            contract_version: ORGANIZER_CONTRACT_VERSION,
           });
         } catch (err) {
           console.warn("⚠️ Erreur insertion contrat:", err);

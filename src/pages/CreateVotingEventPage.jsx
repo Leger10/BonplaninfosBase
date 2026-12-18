@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { ORGANIZER_CONTRACT_VERSION } from "@/components/organizer/OrganizerContractModal";
+import { useOrganizerContractAccepted } from "@/hooks/useOrganizerContractAccepted";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/lib/customSupabaseClient";
@@ -62,6 +64,7 @@ const CreateVotingEventPage = () => {
   // Contract Modal State
   const [showContractModal, setShowContractModal] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  useOrganizerContractAccepted(user?.id, setTermsAccepted);
 
   // Form State
   const [title, setTitle] = useState("");
@@ -357,7 +360,7 @@ useEffect(() => {
         allows_reentry: false,
         is_sales_closed: false,
         contract_accepted_at: new Date().toISOString(),
-        contract_version: "v1.0",
+        contract_version: ORGANIZER_CONTRACT_VERSION,
         latitude: null,
         longitude: null,
         full_address: location,
@@ -382,7 +385,7 @@ useEffect(() => {
         event_id: event.id,
         contract_type: "organizer",
         accepted_at: new Date().toISOString(),
-        contract_version: "v1.0",
+        contract_version: ORGANIZER_CONTRACT_VERSION,
       });
 
       const { error: settingsError } = await supabase
