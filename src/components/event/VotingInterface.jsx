@@ -2277,7 +2277,7 @@ if ((userData?.coin_balance || 0) < totalCost) {
     if (rankingFilter !== "Tous") {
       result = result.filter((c) => c.category === rankingFilter);
     }
-    return result.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+    return [...result].sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
   }, [candidates, rankingFilter]);
 
   // Export du classement en PDF (ouvert dans le navigateur => compatible iOS/Android)
@@ -2778,12 +2778,15 @@ if ((userData?.coin_balance || 0) < totalCost) {
                         {rankedCandidatesFiltered.length > 0 ? (
                           rankedCandidatesFiltered.map((c, i) => {
                             const rank = i + 1;
+                            // Part des voix : sur tout le concours (comme le PDF).
+                            // Écart : avec le candidat juste devant dans la liste affichée
+                            // (vue globale ou catégorie filtrée).
                             const total = candidates.reduce((sum, cand) => sum + (cand.vote_count || 0), 0);
                             const percentage = total > 0 ? ((c.vote_count || 0) / total * 100).toFixed(1) : 0;
                             const gapToNext =
                               i > 0
-                                ? sortedCandidates[i - 1]?.vote_count -
-                                  c.vote_count
+                                ? (rankedCandidatesFiltered[i - 1]?.vote_count || 0) -
+                                  (c.vote_count || 0)
                                 : null;
 
                             let rankBadge;
