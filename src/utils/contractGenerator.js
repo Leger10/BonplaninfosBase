@@ -1,33 +1,35 @@
 import { jsPDF } from 'jspdf';
 
-export const generateContractPDF = (tier, userProfile) => {
+export const generateContractPDF = (tier, userProfile, pack = null) => {
   const doc = new jsPDF();
   const date = new Date().toLocaleDateString('fr-FR');
   
-  // Configuration based on tier
+  // Valeurs par défaut = celles affichées sur /partner-signup (20 / 30 / 40 %,
+  // 1 / 2 / 3 ans, zone attribuée par BonPlanInfos). Les valeurs réelles du
+  // pack (partner_license_packs), quand elles sont fournies, priment : le
+  // contrat dit alors exactement ce que le partenaire a acheté.
+  const defaults = {
+    starter: { name: "STARTER", share: 20, price: 1000000, years: 1 },
+    business: { name: "BUSINESS", share: 30, price: 3000000, years: 2 },
+    premium: { name: "PREMIUM", share: 40, price: 5000000, years: 3 },
+  }[tier] || { name: "LICENCE", share: 0, price: 0, years: 0 };
+  const share = Number(pack?.revenue_share_percent) || defaults.share;
+  const price = Number(pack?.fcfa_price) || defaults.price;
+  const days = Number(pack?.duration_days) || 0;
+  const years = Number(pack?.duration_years) || (days ? Math.floor(days / 365) : defaults.years);
+  const coverage = String(pack?.coverage_type || '').toLowerCase();
+  const zone = coverage === 'pays'
+    ? "Pays (DG Pays)"
+    : coverage === 'region' || coverage === 'région'
+      ? "Région / Ville (DG Zone)"
+      : "Ville ou zone attribuée par BonPlanInfos (DG Zone)";
   const config = {
-    starter: {
-      title: "CONTRAT DE PARTENARIAT - STARTER (VILLE)",
-      zone: "Ville",
-      commission: "40% des commissions",
-      entry_fee: "1 000 000 FCFA",
-      duration: "1 ans (730 jours)"
-    },
-    business: {
-      title: "CONTRAT DE PARTENARIAT - BUSINESS (RÉGION)",
-      zone: "Région",
-      commission: "40% des commissions",
-      entry_fee: "3 000 000 FCFA",
-      duration: "2 ans (1095 jours)"
-    },
-    premium: {
-      title: "CONTRAT DE PARTENARIAT - PREMIUM (PAYS)",
-      zone: "Pays",
-      commission: "40% des commissions",
-      entry_fee: "5 000 000 FCFA",
-      duration: "3 ans (1825 jours)"
-    }
-  }[tier] || { title: "CONTRAT", zone: "N/A", commission: "0%", entry_fee: "0", duration: "N/A" };
+    title: `CONTRAT DE LICENCE PARTENAIRE - ${(pack?.name || defaults.name).toUpperCase()}`,
+    zone,
+    commission: share ? `${share} %` : "(part définie par le pack)",
+    entry_fee: `${price.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`,
+    duration: years ? `${years} an${years > 1 ? 's' : ''} (${years * 365} jours)` : "Durée définie par le pack",
+  };
 
   // Helper to add centered text
   const addCenteredText = (text, y, size = 12, style = 'normal') => {

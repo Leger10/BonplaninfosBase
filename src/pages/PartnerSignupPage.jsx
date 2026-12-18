@@ -408,7 +408,8 @@ const PartnerSignupPage = () => {
       let tier = 'starter';
       if (packName.includes('business')) tier = 'business';
       if (packName.includes('premium')) tier = 'premium';
-      generateContractPDF(tier, userProfile);
+      const pack = license.partner_license_packs || license.pack || null;
+      generateContractPDF(tier, userProfile, pack ? { ...pack, revenue_share_percent: license.revenue_share_percent ?? pack.revenue_share_percent } : null);
     } catch (e) {
       console.error(e);
       toast({ title: 'Erreur', description: 'Erreur lors de la génération du PDF.', variant: 'destructive' });
