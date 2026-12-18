@@ -23,6 +23,7 @@ export const TUTORIAL_CATEGORIES = [
 ];
 
 export const TUTORIALS = [
+  { id: "stuKFM1j00M", title: "BonPlanInfos : connecter les événements de l'Afrique (billetterie, hôtesses, contrôle des accès)", category: "decouvrir", short: true, published: "2026-12-16" },
   { id: "RAJeau4XpVM", title: "Présentation de BonPlanInfos", category: "decouvrir", short: true, published: "2026-12-16" },
   { id: "qO6CxJmttrU", title: "BonPlanInfos au Festival 24H au Village : billetterie QR code, hôtesses et contrôle des accès", category: "decouvrir", short: true, published: "2026-08-05" },
   { id: "bKetchwV3s0", title: "La solution pour organiser concours en ligne, ventes de tickets et tirages au sort", category: "decouvrir", short: true },
