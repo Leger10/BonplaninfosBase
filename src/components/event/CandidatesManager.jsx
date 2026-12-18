@@ -33,6 +33,9 @@ export default function CandidatesManager({
   const [draft, setDraft] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  // Retrait en deux temps : la corbeille demande d'abord confirmation
+  // (un candidat retiré perd ses voix, parfois payées).
+  const [confirmId, setConfirmId] = useState(null);
   const alive = useRef(true);
 
   useEffect(() => {
@@ -208,6 +211,7 @@ export default function CandidatesManager({
 
   const handleDelete = async (cand) => {
     if (!cand?.id) return;
+    setConfirmId(null);
     setDeletingId(cand.id);
     try {
       const { error } = await supabase.from("candidates").delete().eq("id", cand.id);
@@ -247,7 +251,7 @@ export default function CandidatesManager({
           <p className="font-medium text-white">{title}</p>
           <p className="text-[10px] text-gray-400 mt-1">
             {canEdit
-              ? "Ajoutez, renommez ou retirez des candidats. Les voix déjà reçues restent acquises."
+              ? "Ajoutez, renommez ou retirez des candidats. Renommer garde les voix ; retirer un candidat retire ses voix du classement."
               : "Candidats en lice pour ce concours."}
           </p>
         </div>
@@ -336,6 +340,46 @@ export default function CandidatesManager({
           {candidates.map((cand) => {
             const votes = Number(cand.vote_count) || 0;
             const isEditing = editingId === cand.id;
+            if (confirmId === cand.id) {
+              return (
+                <div
+                  key={cand.id}
+                  className="flex flex-col gap-2 bg-red-950/30 p-3 rounded-lg border border-red-800/50"
+                >
+                  <p className="text-sm text-white">
+                    Retirer <strong>{cand.name}</strong> du concours ?
+                  </p>
+                  <p className="text-[11px] text-red-300">
+                    {votes > 0
+                      ? `Ses ${votes} voix ne seront plus comptées. Action définitive.`
+                      : "Action définitive."}
+                  </p>
+                  <div className="flex gap-2 justify-end">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-gray-300"
+                      onClick={() => setConfirmId(null)}
+                    >
+                      Annuler
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="bg-red-600 hover:bg-red-700 text-white"
+                      onClick={() => handleDelete(cand)}
+                      disabled={deletingId === cand.id}
+                    >
+                      {deletingId === cand.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5 mr-1" />
+                      )}
+                      Retirer
+                    </Button>
+                  </div>
+                </div>
+              );
+            }
             return (
               <div key={cand.id} className={rowCls}>
                 <img
@@ -437,7 +481,7 @@ export default function CandidatesManager({
                           size="sm"
                           variant="ghost"
                           className="text-red-400 hover:bg-red-900/30 shrink-0"
-                          onClick={() => handleDelete(cand)}
+                          onClick={() => setConfirmId(cand.id)}
                           disabled={deletingId === cand.id}
                           title="Retirer du concours"
                         >
