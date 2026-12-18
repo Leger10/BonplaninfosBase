@@ -3,7 +3,7 @@ import { isWalletUnlockedFor, setWalletUnlocked } from '@/hooks/walletUnlockStor
 
 /**
  * État de déverrouillage du portefeuille (page Portefeuille).
- * Partagé avec le profil via walletUnlockStore : 15 minutes par onglet.
+ * Partagé avec le profil via walletUnlockStore : 5 minutes par onglet.
  */
 export const useWalletPin = (userId) => {
     const [isUnlocked, setIsUnlocked] = useState(false);
@@ -13,7 +13,12 @@ export const useWalletPin = (userId) => {
         const sync = () => setIsUnlocked(isWalletUnlockedFor(userId));
         sync();
         window.addEventListener('wallet_security_update', sync);
-        return () => window.removeEventListener('wallet_security_update', sync);
+        // Reverrouille la page ouverte quand les 5 minutes sont écoulées.
+        const timer = setInterval(sync, 15000);
+        return () => {
+            window.removeEventListener('wallet_security_update', sync);
+            clearInterval(timer);
+        };
     }, [userId]);
 
     const unlock = () => {

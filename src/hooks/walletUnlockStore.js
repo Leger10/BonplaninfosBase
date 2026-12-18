@@ -3,8 +3,8 @@
 // Avant, le profil (useWalletSecurity) et la page Portefeuille (useWalletPin)
 // gardaient chacun leur propre clé : déverrouiller l'un laissait l'autre
 // verrouillé, et l'utilisateur devait retaper son PIN en passant de l'un à
-// l'autre. Une seule clé, valable 15 minutes pour l'onglet du navigateur.
-const TTL_MS = 15 * 60 * 1000;
+// l'autre. Une seule clé, valable 5 minutes pour l'onglet du navigateur.
+const TTL_MS = 5 * 60 * 1000;
 const key = (userId) => `walletPinUnlocked_${userId}`;
 const LEGACY = (userId) => `wallet_unlocked_${userId}`;
 

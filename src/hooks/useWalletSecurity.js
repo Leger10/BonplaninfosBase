@@ -59,7 +59,12 @@ export const useWalletSecurity = (userId) => {
     checkResetApproved();
     
     window.addEventListener('wallet_security_update', checkStatus);
-    return () => window.removeEventListener('wallet_security_update', checkStatus);
+    // Reverrouille la page ouverte quand les 5 minutes sont écoulées.
+    const timer = setInterval(() => setIsWalletUnlocked(isWalletUnlockedFor(userId)), 15000);
+    return () => {
+      window.removeEventListener('wallet_security_update', checkStatus);
+      clearInterval(timer);
+    };
   }, [userId]);
 
   const unlockWallet = useCallback(() => {
