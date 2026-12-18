@@ -43,6 +43,7 @@ const Footer = () => {
       { to: "/how-it-works", text: t("footer.how_it_works") },
       { to: "/aide", text: t("footer.help") },
       { to: "/faq", text: t("footer.faq") },
+      { to: "/tutos", text: "Tutos vidéo" },
       { to: "/documentation", text: t("footer.documentation") },
       { to: "/help-center", text: t("footer.help_center") },
     ],

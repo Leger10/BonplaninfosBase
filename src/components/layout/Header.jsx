@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
-import { Menu, User, Wallet, LogOut, PlusCircle, Home, Compass, Calendar, HeartHandshake as Handshake, Tag, Smartphone } from 'lucide-react';
+import { Menu, User, Wallet, LogOut, PlusCircle, Home, Compass, Calendar, HeartHandshake as Handshake, Tag, Smartphone, PlayCircle } from 'lucide-react';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import PWAInstallGuide from '@/components/PWAInstallGuide';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -137,6 +137,15 @@ const MobileMenu = ({ navLinks, user, userProfile, handleLogout, isMenuOpen, set
                 Installer l'application
               </Button>
             )}
+            {/* Tutos vidéo : page publique, ouverte à tous */}
+            <Button
+              variant="ghost"
+              className="justify-start text-base h-11"
+              onClick={() => handleNavigation('/tutos')}
+            >
+              <PlayCircle className="mr-3 h-5 w-5" />
+              Tutos vidéo
+            </Button>
             {/* Ajout du lien Mes coupons */}
             {user && (
               <Button

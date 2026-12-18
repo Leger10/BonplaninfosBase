@@ -18,6 +18,7 @@ import { requireActorForWrites, requireAdmin } from './session.mjs';
 import { checkWritePolicy, checkReadPolicy } from './queryPolicy.mjs';
 import { purgeOldEvents } from './purgeOldEvents.mjs';
 import { pushRouter, cronRouter } from './pushRoutes.mjs';
+import { youtubeTutorialsRouter } from './youtubeTutorials.mjs';
 
 const app = express();
 app.set('json spaces', 2);
@@ -105,6 +106,7 @@ app.use('/api/storage', storageRouter);
 app.use('/api/rpc', rpcRouter);
 app.use('/api/push', pushRouter);
 app.use('/api/cron', cronRouter);
+app.use('/api/tutorials/youtube', youtubeTutorialsRouter);
 // Purge automatique des événements passés de plus d'un mois (super admin).
 app.post('/api/admin/purge-old-events', requireAdmin({ superOnly: true }), async (req, res) => {
   try {

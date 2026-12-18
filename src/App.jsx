@@ -52,6 +52,7 @@ const VerifyTicketPage = lazyPage(() => import("@/pages/VerifyTicketPage"));
 const DataProtectionPage = lazyPage(() => import("@/pages/DataProtectionPage"));
 const UserGuidePage = lazyPage(() => import("@/pages/UserGuidePage"));
 const FaqPage = lazyPage(() => import("@/pages/FaqPage"));
+const TutorialsPage = lazyPage(() => import("@/pages/TutorialsPage"));
 const DocumentationPage = lazyPage(() => import("@/pages/DocumentationPage"));
 const HelpCenterPageView = lazyPage(() => import("@/pages/HelpCenterPageView"));
 const SponsorsPage = lazyPage(() => import("@/pages/SponsorsPage"));
@@ -219,6 +220,8 @@ function App() {
                     element={<UserGuidePage />}
                   />
                   <Route path="/faq" element={<FaqPage />} />
+                  <Route path="/tutos" element={<TutorialsPage />} />
+                  <Route path="/tutoriels" element={<TutorialsPage />} />
                   <Route path="/sponsors" element={<SponsorsPage />} />
                   <Route path="/how-it-works" element={<HowItWorksPage />} />
                   <Route path="/pricing" element={<PricingPage />} />
