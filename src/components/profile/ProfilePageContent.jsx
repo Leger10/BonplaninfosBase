@@ -9,6 +9,7 @@ import CreatorDashboardTab from '@/components/profile/CreatorDashboardTab';
 import MyTicketsTab from '@/components/profile/MyTicketsTab';
 import WithdrawalTab from '@/components/profile/WithdrawalTab';
 import ScanAgentsManager from '@/components/profile/ScanAgentsManager';
+import ScanAgentShortcut from '@/components/profile/ScanAgentShortcut';
 import { Ticket, Calendar, History, Users, Wallet, Sparkles, UserCog } from 'lucide-react';
 
 const ProfilePageContent = ({ 
@@ -30,6 +31,7 @@ const ProfilePageContent = ({
 
   return (
     <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full">
+      <ScanAgentShortcut isOrganizer={isOrganizer} />
       <div className="w-full overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
         <TabsList className="inline-flex w-auto min-w-full md:w-full md:grid md:grid-cols-7 mb-4 h-auto p-1 bg-muted/50 rounded-xl gap-1">
           <TabsTrigger value="events" className="flex-1 min-w-[100px] data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-lg py-2 md:py-3">

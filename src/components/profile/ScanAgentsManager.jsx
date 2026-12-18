@@ -89,7 +89,7 @@ const ScanAgentsManager = ({ userProfile }) => {
               Inviter un agent de terrain
             </CardTitle>
             <CardDescription>
-              L'agent reçoit le droit de scanner (entrée/sortie) tous vos événements. La réinitialisation des billets reste réservée à l'organisateur.
+              L'agent reçoit le droit de scanner (entrée/sortie) tous vos événements, depuis son profil → « Scanner les billets ». La réinitialisation des billets reste réservée à l'organisateur.
             </CardDescription>
           </CardHeader>
           <CardContent>
