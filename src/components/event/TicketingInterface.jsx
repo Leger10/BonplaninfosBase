@@ -224,6 +224,22 @@ const TicketingInterface = ({
   const [showInsufficientBalanceModal, setShowInsufficientBalanceModal] =
     useState(false);
   const [userBalance, setUserBalance] = useState(0);
+  // Le solde est masqué par défaut (comme le portefeuille verrouillé) : la
+  // billetterie et le panier l'affichaient en clair devant tout le monde.
+  const [showBalance, setShowBalance] = useState(false);
+  const balanceText = showBalance
+    ? `${Math.floor(Number(userBalance) || 0).toLocaleString("fr-FR")} pièces`
+    : "•••• pièces";
+  const BalanceToggle = ({ className = "" }) => (
+    <button
+      type="button"
+      onClick={() => setShowBalance((v) => !v)}
+      className={`underline-offset-2 hover:underline ${className}`}
+      title={showBalance ? "Masquer le solde" : "Afficher le solde"}
+    >
+      {balanceText}
+    </button>
+  );
   const [isCheckingBalance, setIsCheckingBalance] = useState(false);
   const [transactionId, setTransactionId] = useState(null);
   const [selectedDay, setSelectedDay] = useState("all");
@@ -607,7 +623,7 @@ const TicketingInterface = ({
     setCart({});
     toast({
       title: "Panier vide",
-      description: "Tous les billets ont ete retires de votre panier",
+      description: "Tous les billets ont été retirés de votre panier",
     });
   };
 
@@ -686,7 +702,7 @@ const TicketingInterface = ({
         setPromoCodeError(result.message || "Code promo invalide");
         toast({
           title: "Code promo invalide",
-          description: result.message || "Verifiez que le code est correct",
+          description: result.message || "Vérifiez que le code est correct",
           variant: "destructive",
         });
         setApplyingPromoCode(false);
@@ -706,7 +722,7 @@ const TicketingInterface = ({
 
         toast({
           title: "Code promo applique !",
-          description: `Reduction de ${(subtotal - result.newTotal).toFixed(2)} pieces`,
+          description: `Réduction de ${(subtotal - result.newTotal).toFixed(2)} pièces`,
           className: "bg-green-600 text-white",
           duration: 4000,
         });
@@ -731,7 +747,7 @@ const TicketingInterface = ({
     setAppliedDiscountType(null);
     toast({
       title: "Code promo supprime",
-      description: "La reduction a ete retiree",
+      description: "La réduction a été retirée",
     });
   };
 
@@ -1291,7 +1307,7 @@ const TicketingInterface = ({
             {promoDiscountAmount > 0 && (
               <div className="mt-1 p-2 bg-green-100 rounded-md">
                 <span className="font-medium text-green-700">
-                  Reduction appliquee : {promoDiscountAmount.toFixed(2)} pieces
+                  Réduction appliquée : {promoDiscountAmount.toFixed(2)} pièces
                   ({Math.floor(promoDiscountAmount * 10).toLocaleString()} FCFA)
                 </span>
               </div>
@@ -1398,8 +1414,8 @@ const TicketingInterface = ({
           <div className="flex items-center gap-2 px-3 py-1.5 sm:py-2 bg-primary/10 rounded-lg">
             <Wallet className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium whitespace-nowrap">
-              Solde:{" "}
-              <span className="font-bold">{userBalance.toFixed(2)} pieces</span>
+              Solde :{" "}
+              <BalanceToggle className="font-bold" />
             </span>
           </div>
           {/* 🔥 BOUTON DE RAFRAÎCHISSEMENT */}
@@ -1676,9 +1692,7 @@ const TicketingInterface = ({
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1 px-2 py-1 bg-primary/10 rounded text-sm">
                           <Wallet className="w-3 h-3" />
-                          <span className="font-medium">
-                            {userBalance.toFixed(2)} pieces
-                          </span>
+                          <BalanceToggle className="font-medium" />
                         </div>
                         <Button
                           variant="ghost"
@@ -1704,14 +1718,14 @@ const TicketingInterface = ({
                               {item.type.name}
                             </div>
                             <div className="text-sm text-muted-foreground">
-                              {item.unitPrice.toFixed(2)} pieces x{" "}
+                              {item.unitPrice.toFixed(2)} pièces x{" "}
                               {item.quantity}
                             </div>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 ml-2">
                             <div className="text-right">
                               <div className="font-bold text-sm sm:text-base">
-                                {item.total.toFixed(2)} pieces
+                                {item.total.toFixed(2)} pièces
                               </div>
                               <div className="text-xs text-muted-foreground">
                                 {item.totalFcfa.toLocaleString()} FCFA
@@ -1772,12 +1786,12 @@ const TicketingInterface = ({
                             <div className="flex items-center gap-2">
                               <Tag className="w-4 h-4 text-green-600 animate-bounce" />
                               <span className="text-sm font-medium text-green-600">
-                                Reduction appliquee
+                                Réduction appliquée
                               </span>
                             </div>
                             <div className="text-right">
                               <div className="text-sm font-bold text-green-600 animate-pulse">
-                                -{promoDiscountAmount.toFixed(2)} pieces
+                                -{promoDiscountAmount.toFixed(2)} pièces
                               </div>
                               <div className="text-xs text-green-600">
                                 -
@@ -1804,7 +1818,7 @@ const TicketingInterface = ({
                             Solde insuffisant
                           </AlertTitle>
                           <AlertDescription className="text-xs">
-                            Il vous manque {balanceDeficit.toFixed(2)} pieces
+                            Il vous manque {balanceDeficit.toFixed(2)} pièces
                           </AlertDescription>
                         </Alert>
                       )}
@@ -1815,7 +1829,7 @@ const TicketingInterface = ({
                               Total
                             </span>
                             <div className="text-xs sm:text-sm text-muted-foreground truncate">
-                              Solde disponible: {userBalance.toFixed(2)} pièces
+                              Solde disponible : {Math.floor(Number(userBalance) || 0).toLocaleString("fr-FR")} pièces
                             </div>
                             {isPromoApplied && (
                               <div className="text-xs text-green-600 font-medium">
@@ -1982,7 +1996,7 @@ const TicketingInterface = ({
                     </p>
                     <div className="flex items-center gap-2">
                       <p className="text-xs font-bold text-primary whitespace-nowrap">
-                        {cartTotal.toFixed(2)} pieces
+                        {cartTotal.toFixed(2)} pièces
                       </p>
                       {isPromoApplied && (
                         <Badge
@@ -2108,7 +2122,7 @@ const TicketingInterface = ({
               Validation de commande
             </DialogTitle>
             <DialogDescription>
-              Verifiez et modifiez votre commande avant de finaliser
+              Vérifiez et modifiez votre commande avant de finaliser
             </DialogDescription>
           </DialogHeader>
 
@@ -2147,7 +2161,7 @@ const TicketingInterface = ({
                 <div>
                   <p className="text-sm font-medium">Votre solde</p>
                   <p className="text-xl sm:text-2xl font-bold text-primary">
-                    {userBalance.toFixed(2)} pieces
+                    <BalanceToggle />
                   </p>
                 </div>
               </div>
@@ -2156,11 +2170,11 @@ const TicketingInterface = ({
                 <p
                   className={`text-xl sm:text-2xl font-bold ${hasSufficientBalance ? "text-green-600" : "text-destructive"}`}
                 >
-                  {cartTotal.toFixed(2)} pieces
+                  {cartTotal.toFixed(2)} pièces
                 </p>
                 {isPromoApplied && (
                   <p className="text-xs text-green-600">
-                    (reduction de {promoDiscountAmount.toFixed(2)} pieces)
+                    (réduction de {promoDiscountAmount.toFixed(2)} pièces)
                   </p>
                 )}
               </div>
@@ -2169,7 +2183,7 @@ const TicketingInterface = ({
               <Alert variant="destructive" className="mt-3">
                 <AlertTitle className="text-sm">Solde insuffisant</AlertTitle>
                 <AlertDescription className="text-xs">
-                  Il vous manque {balanceDeficit.toFixed(2)} pieces pour valider
+                  Il vous manque {balanceDeficit.toFixed(2)} pièces pour valider
                   cette commande.
                 </AlertDescription>
               </Alert>
@@ -2271,13 +2285,13 @@ const TicketingInterface = ({
                     </div>
                     <div className="text-right ml-2">
                       <div className="text-base sm:text-lg font-bold">
-                        {item.total.toFixed(2)} pieces
+                        {item.total.toFixed(2)} pièces
                       </div>
                       <div className="text-xs sm:text-sm text-muted-foreground">
                         {item.totalFcfa.toLocaleString()} FCFA
                       </div>
                       <div className="text-xs text-muted-foreground mt-1">
-                        {item.unitPrice.toFixed(2)} pieces / billet
+                        {item.unitPrice.toFixed(2)} pièces / billet
                       </div>
                     </div>
                   </div>
@@ -2302,7 +2316,7 @@ const TicketingInterface = ({
                   </div>
                   <div className="text-right ml-2">
                     <span className="text-xl sm:text-2xl font-bold text-primary block">
-                      {cartTotal.toFixed(2)} pieces
+                      {cartTotal.toFixed(2)} pièces
                     </span>
                     <span className="text-xs sm:text-sm text-muted-foreground">
                       {cartTotalFcfa.toLocaleString()} FCFA
@@ -2319,13 +2333,13 @@ const TicketingInterface = ({
                     <AlertDescription className="text-xs sm:text-sm text-amber-800">
                       <Package className="w-4 h-4 inline mr-2" /> Votre solde
                       est insuffissant.{" "}
-                      <strong>Rechargez vos pieces pour continuer.</strong>
+                      <strong>Rechargez vos pièces pour continuer.</strong>
                     </AlertDescription>
                   </Alert>
                 )}
                 <Alert className="bg-blue-50 border-blue-200">
                   <AlertDescription className="text-xs sm:text-sm text-blue-700">
-                    <Bell className="w-4 h-4 inline mr-2" /> Apres paiement, vos
+                    <Bell className="w-4 h-4 inline mr-2" /> Après paiement, vos
                     billets seront disponibles dans votre profil.
                   </AlertDescription>
                 </Alert>
