@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -136,7 +137,7 @@ const EventsPage = () => {
         }
       }
       setEvents((validEvents || []).filter(event => event && event.id && event.is_active !== false && event.is_active !== 0));
-      setCategories(catRes || []);
+      setCategories(dedupeCategories(catRes || []));
     } catch (error) {
       console.error("Error refreshing events:", error);
       toast({
@@ -223,7 +224,7 @@ const EventsPage = () => {
       }
 
       setEvents((validEvents || []).filter(event => event && event.id && event.is_active !== false && event.is_active !== 0));
-      setCategories(catRows || []);
+      setCategories(dedupeCategories(catRows || []));
     } catch (error) {
       console.error("Error fetching events:", error);
       toast({
@@ -298,7 +299,11 @@ const EventsPage = () => {
 
       const categoryMatch =
         filters.selectedCategories.length === 0 ||
-        filters.selectedCategories.includes(eventItem.category_slug);
+        filters.selectedCategories.some((sel) => {
+          const cat = categories.find((c) => c.slug === sel);
+          const slugs = cat?.aliases?.length ? cat.aliases : [sel];
+          return slugs.includes(eventItem.category_slug) || slugs.includes(eventItem.category?.slug);
+        });
 
       const countryMatch =
         filters.selectedCountries.length === 0 ||
@@ -396,7 +401,7 @@ const EventsPage = () => {
     }
 
     return sortedEvents;
-  }, [events, searchTerm, filters, eventsWithPromo]);
+  }, [events, searchTerm, filters, eventsWithPromo, categories]);
 
   const handleEventClick = async (clickedEvent) => {
     navigate(`/event/${clickedEvent.id}`);

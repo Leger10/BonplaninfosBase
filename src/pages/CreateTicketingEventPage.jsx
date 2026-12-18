@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
@@ -236,7 +237,7 @@ const CreateTicketingEventPage = () => {
           .order("display_order", { ascending: true, nullsFirst: false });
 
         if (error) throw error;
-        setCategories(data || []);
+        setCategories(dedupeCategories(data || []));
       } catch (err) {
         console.error("❌ Error fetching categories:", err);
         setCategories([]);

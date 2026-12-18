@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, memo } from "react";
+import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/lib/customSupabaseClient";
@@ -729,7 +730,7 @@ const CreateStandEventPage = () => {
         .from("event_categories")
         .select("*")
         .eq("is_active", true);
-      setCategories(data || []);
+      setCategories(dedupeCategories(data || []));
     };
     fetchCategories();
   }, []);

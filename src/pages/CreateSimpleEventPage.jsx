@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { dedupeCategories } from "@/lib/dedupeCategories";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
@@ -125,7 +126,7 @@ const CreateSimpleEventPage = () => {
           variant: "destructive",
         });
       } else {
-        setCategories(data);
+        setCategories(dedupeCategories(data));
       }
       setLoading(false);
     };

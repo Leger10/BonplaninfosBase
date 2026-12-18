@@ -1,4 +1,5 @@
 // Pages/CreateRaffleEventPage.jsx
+import { dedupeCategories } from "@/lib/dedupeCategories";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -544,7 +545,7 @@ const CreateRaffleEventPage = () => {
         .eq("is_active", true)
         .order("name");
       if (error) console.error("Error fetching categories:", error);
-      else setCategories(data || []);
+      else setCategories(dedupeCategories(data || []));
     };
     fetchCategories();
   }, []);
