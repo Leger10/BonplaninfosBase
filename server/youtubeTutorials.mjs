@@ -70,11 +70,32 @@ youtubeTutorialsRouter.get('/info/:id', async (req, res) => {
     const r = await fetch(url, { signal: ctrl.signal });
     if (!r.ok) return res.status(404).json({ error: 'Vidéo introuvable ou privée' });
     const d = await r.json();
+    // Short ou non : youtube.com/shorts/<id> répond 200 pour un Short et
+    // redirige vers /watch pour une vidéo classique (oEmbed avec un lien
+    // /watch donne toujours un format paysage).
+    let short = false;
+    try {
+      const s = await fetch(`https://www.youtube.com/shorts/${id}`, {
+        redirect: 'manual',
+        signal: ctrl.signal,
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      short = s.status === 200;
+    } catch {
+      short = false;
+    }
+    if (!cache.videos.length) {
+      try {
+        cache = { at: Date.now(), videos: await fetchFeed() };
+      } catch {
+        // date inconnue : le formulaire prendra la date du jour
+      }
+    }
     const fromFeed = cache.videos.find((v) => v.id === id);
     res.json({
       id,
       title: d.title || '',
-      short: Number(d.height) > Number(d.width),
+      short,
       published: fromFeed?.published || null,
     });
   } catch (e) {
