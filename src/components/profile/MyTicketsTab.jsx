@@ -523,6 +523,31 @@ const MyTicketsTab = ({ isGuestView = false }) => {
         }
       }
 
+      // Même cause pour l'événement : sans la relation, la carte affichait
+      // « -- / -- » au lieu du jour et du mois. On charge les événements des
+      // billets et on complète `events` sans écraser ce qui existe déjà.
+      const dbEventIds = [
+        ...new Set(dbTickets.map((t) => t.event_id).filter(Boolean)),
+      ];
+      if (dbEventIds.length > 0) {
+        const { data: dbEvents, error: dbEventsErr } = await supabase
+          .from("events")
+          .select("id,title,event_start_at,event_end_at,location,full_address,address,city,country,cover_image")
+          .in("id", dbEventIds);
+        if (!dbEventsErr && dbEvents) {
+          const dbEventMap = new Map(dbEvents.map((x) => [x.id, x]));
+          dbTickets.forEach((t) => {
+            const ev = dbEventMap.get(t.event_id);
+            if (!ev) return;
+            const cur = t.events || {};
+            t.events = { ...cur };
+            Object.keys(ev).forEach((k) => {
+              if (t.events[k] == null || t.events[k] === "") t.events[k] = ev[k];
+            });
+          });
+        }
+      }
+
       // La base fait foi pour un utilisateur connecté. On y ajoute les billets
       // invités du navigateur qui n'y figurent pas encore (achat sans compte,
       // puis connexion) : sinon ils disparaissaient de l'écran.
