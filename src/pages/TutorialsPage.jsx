@@ -4,13 +4,8 @@ import { Helmet } from "react-helmet-async";
 import { Play, Search, X, ExternalLink, Youtube, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  TUTORIALS,
-  TUTORIAL_CATEGORIES,
-  AUTO_FROM,
-  YOUTUBE_CHANNEL_URL,
-  guessCategory,
-} from "@/data/tutorials";
+import { supabase } from "@/lib/customSupabaseClient";
+import { TUTORIAL_CATEGORIES, YOUTUBE_CHANNEL_URL, mergeTutorials } from "@/data/tutorials";
 
 const NEW_DAYS = 14;
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
@@ -30,29 +25,6 @@ const isNew = (d) => {
   const t = new Date(d).getTime();
   return Number.isFinite(t) && Date.now() - t < NEW_DAYS * 86400000;
 };
-
-// Liste fixe + vidéos récentes de la chaîne (titre et date venant de YouTube).
-function mergeVideos(remote) {
-  const byId = new Map(TUTORIALS.map((v) => [v.id, { ...v }]));
-  const fresh = [];
-  for (const r of remote) {
-    if (byId.has(r.id)) {
-      const v = byId.get(r.id);
-      v.published = v.published || r.published;
-      continue;
-    }
-    if (!r.published || r.published.slice(0, 10) < AUTO_FROM) continue;
-    fresh.push({
-      id: r.id,
-      title: r.title,
-      short: !!r.short,
-      published: r.published,
-      category: guessCategory(r.title),
-    });
-  }
-  fresh.sort((a, b) => String(b.published).localeCompare(String(a.published)));
-  return [...fresh, ...byId.values()];
-}
 
 function PlayerModal({ video, onClose }) {
   useEffect(() => {
@@ -166,6 +138,7 @@ function VideoCard({ video, onOpen }) {
 
 export default function TutorialsPage() {
   const [remote, setRemote] = useState([]);
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
@@ -179,12 +152,18 @@ export default function TutorialsPage() {
       .then((d) => alive && setRemote(Array.isArray(d?.videos) ? d.videos : []))
       .catch(() => {})
       .finally(() => alive && setLoading(false));
+    // Vidéos ajoutées, corrigées ou masquées depuis l'onglet Admin « Tutos vidéo »
+    supabase
+      .from("tutorial_videos")
+      .select("youtube_id,title,category,is_short,is_visible,published_at")
+      .then(({ data }) => alive && Array.isArray(data) && setRows(data))
+      .catch(() => {});
     return () => {
       alive = false;
     };
   }, []);
 
-  const videos = useMemo(() => mergeVideos(remote), [remote]);
+  const videos = useMemo(() => mergeTutorials({ db: rows, remote }), [rows, remote]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

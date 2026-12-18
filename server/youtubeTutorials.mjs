@@ -58,6 +58,32 @@ async function fetchFeed() {
 
 export const youtubeTutorialsRouter = Router();
 
+// Titre et format d'une vidéo à partir de son identifiant (formulaire
+// d'ajout de l'onglet Admin « Tutos vidéo »). oEmbed : public, sans clé.
+youtubeTutorialsRouter.get('/info/:id', async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return res.status(400).json({ error: 'Identifiant YouTube invalide' });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`;
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) return res.status(404).json({ error: 'Vidéo introuvable ou privée' });
+    const d = await r.json();
+    const fromFeed = cache.videos.find((v) => v.id === id);
+    res.json({
+      id,
+      title: d.title || '',
+      short: Number(d.height) > Number(d.width),
+      published: fromFeed?.published || null,
+    });
+  } catch (e) {
+    res.status(502).json({ error: 'YouTube ne répond pas, réessayez' });
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
 youtubeTutorialsRouter.get('/', async (req, res) => {
   if (Date.now() - cache.at > TTL_MS) {
     try {

@@ -1552,6 +1552,22 @@ model organizer_scan_agents {
   @@index([user_id], map: "idx_scan_agent_user")
 }
 
+// Tutos vidéo de la page publique /tutos, gérés depuis l'onglet Admin
+// « Tutos vidéo ». Une ligne masquée (is_visible = false) retire aussi la
+// vidéo si elle vient du flux de la chaîne ou de la liste fixe.
+model tutorial_videos {
+  id           String    @id  @default(uuid())@db.Char(36)
+  youtube_id   String    @unique(map: "uniq_tutorial_youtube_id") @db.VarChar(20)
+  title        String    @db.Text
+  category     String?   @default("decouvrir") @db.VarChar(30)
+  is_short     Boolean?  @default(false)
+  is_visible   Boolean?  @default(true)
+  published_at DateTime? @db.DateTime(0)
+  created_by   String?   @db.Char(36)
+  created_at   DateTime? @default(now()) @db.DateTime(0)
+  updated_at   DateTime? @default(now()) @db.DateTime(0)
+}
+
 model organizer_scanners {
   id           String    @id  @default(uuid())@db.Char(36)
   organizer_id String    @db.Char(36)

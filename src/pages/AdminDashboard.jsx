@@ -2,12 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useData } from "@/contexts/DataContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Settings, BarChart2, Video, Loader2, Briefcase, Wallet, Megaphone, Calendar, Target, Image as ImageIcon, CreditCard, ShieldCheck, Clock, RefreshCw as RefreshCwIcon, UserCheck, History, BookOpen, DollarSign, MapPin, AreaChart, RotateCcw, AlertTriangle, Database, CheckCircle2, BookmarkMinus, AlertCircle, Smartphone, Banknote } from 'lucide-react';
+import { Users, Settings, BarChart2, Video, Loader2, Briefcase, Wallet, Megaphone, Calendar, Target, Image as ImageIcon, CreditCard, ShieldCheck, Clock, RefreshCw as RefreshCwIcon, UserCheck, History, BookOpen, DollarSign, MapPin, AreaChart, RotateCcw, AlertTriangle, Database, CheckCircle2, BookmarkMinus, AlertCircle, Smartphone, Banknote, PlayCircle } from 'lucide-react';
 import UserManagement from "@/components/admin/UserManagement";
 import ConfigTab from "@/components/admin/ConfigTab";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import RbpDashboard from "@/components/admin/RbpDashboard";
 import VideoManager from "@/components/admin/VideoManagementTab";
+import TutorialVideosTab from "@/components/admin/TutorialVideosTab";
 import { useAuth } from "@/contexts/SupabaseAuthContext";
 import { supabase } from "@/lib/customSupabaseClient";
 import { toast } from "@/components/ui/use-toast";
@@ -575,6 +576,7 @@ const AdminDashboard = () => {
               <TabsTrigger value="announcements"><Megaphone className="w-4 h-4 mr-2" />{t("admin_dashboard.tabs.announcements")}</TabsTrigger>
               <TabsTrigger value="popups"><ImageIcon className="w-4 h-4 mr-2" />{t("admin_dashboard.tabs.popups")}</TabsTrigger>
               <TabsTrigger value="videos"><Video className="w-4 h-4 mr-2" />{t("admin_dashboard.tabs.videos")}</TabsTrigger>
+              <TabsTrigger value="tutorials"><PlayCircle className="w-4 h-4 mr-2" />Tutos vidéo</TabsTrigger>
               <TabsTrigger value="config"><Settings className="w-4 h-4 mr-2" />{t("admin_dashboard.tabs.config")}</TabsTrigger>
               <TabsTrigger value="zone_reset"><Database className="w-4 h-4 mr-2" />Réinitialisation Zones</TabsTrigger>
               <TabsTrigger value="global-credits"><AreaChart className="w-4 h-4 mr-2" />Crédits Globaux</TabsTrigger>
@@ -634,6 +636,7 @@ const AdminDashboard = () => {
             <TabsContent value="announcements"><AnnouncementsManagement announcements={allAnnouncements} onRefresh={fetchData} /></TabsContent>
             <TabsContent value="popups"><WelcomePopupManagement popups={allPopups} onRefresh={fetchData} /></TabsContent>
             <TabsContent value="videos"><VideoManager /></TabsContent>
+            <TabsContent value="tutorials"><TutorialVideosTab /></TabsContent>
             <TabsContent value="config"><ConfigTab /></TabsContent>
             <TabsContent value="zone_reset"><ZoneResetManager /></TabsContent>
             <TabsContent value="global-credits"><AdminCreditsGlobalTab /></TabsContent>

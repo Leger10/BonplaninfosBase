@@ -23,6 +23,21 @@ CREATE TABLE IF NOT EXISTS \`organizer_scan_agents\` (
   UNIQUE KEY \`uniq_scan_agent\` (\`organizer_id\`, \`user_id\`),
   KEY \`idx_scan_agent_user\` (\`user_id\`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`],
+  ['tutorial_videos', `
+CREATE TABLE IF NOT EXISTS \`tutorial_videos\` (
+  \`id\` char(36) NOT NULL,
+  \`youtube_id\` varchar(20) NOT NULL,
+  \`title\` text NOT NULL,
+  \`category\` varchar(30) DEFAULT 'decouvrir',
+  \`is_short\` tinyint(1) DEFAULT 0,
+  \`is_visible\` tinyint(1) DEFAULT 1,
+  \`published_at\` datetime(0) DEFAULT NULL,
+  \`created_by\` char(36) DEFAULT NULL,
+  \`created_at\` datetime(0) DEFAULT CURRENT_TIMESTAMP,
+  \`updated_at\` datetime(0) DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`id\`),
+  UNIQUE KEY \`uniq_tutorial_youtube_id\` (\`youtube_id\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`],
 ];
 
 export async function ensureSchema() {
