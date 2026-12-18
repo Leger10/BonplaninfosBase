@@ -2676,6 +2676,7 @@ const EventDetailPage = () => {
         isOpen={showScannerModal}
         onClose={() => setShowScannerModal(false)}
         eventId={event?.id}
+        canReset={!!canManageEvent}
       />
     </div>
   );

@@ -22,7 +22,10 @@ export default function TicketScannerDialog({
   isOpen, 
   onClose, 
   eventId,
-  eventEndDate
+  eventEndDate,
+  // Réinitialiser un billet est réservé à l'organisateur (et à l'administration) :
+  // un agent de contrôle délégué ne voit pas ce bouton (le serveur le refuse aussi).
+  canReset = true
 }) {
 
   const { toast } = useToast();
@@ -652,7 +655,7 @@ const exportScansToPDF = () => {
               <span>Valider</span>
               <Scan className="w-4 h-4" />
             </Button>
-            <Button
+            {canReset && <Button
               onClick={resetTicketInDatabase}
               variant="outline"
               className="sm:w-auto flex items-center justify-center gap-1 border-red-600 text-red-400 hover:bg-red-600/20"
@@ -661,7 +664,7 @@ const exportScansToPDF = () => {
             >
               {isResetting ? <Loader2 className="animate-spin w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
               <span>Réinitialiser</span>
-            </Button>
+            </Button>}
           </div>
           {debugInfo && (
             // Message pour l'agent à l'entrée : pas de détail technique.
