@@ -325,20 +325,17 @@ export const promotionalMessages = {
 };
 
 // Routes qui doivent afficher des bannières promotionnelles
+// Pas de bandeau sur les pages de création (/create-event, /create-…) :
+// il recouvrait le choix du type d'événement et faisait toucher la mauvaise
+// carte.
 export const promotionalRoutes = [
   '/',
   '/discover',
   '/events',
-  '/create-event',
   '/boost',
   '/profile',
   '/marketing',
   '/guide-utilisation',
   '/packs',
-  '/create-simple-event',
-  '/create-raffle-event',
-  '/create-voting-event',
-  '/create-stand-event',
-  '/create-ticketing-event',
   '/partner-signup'
 ];
