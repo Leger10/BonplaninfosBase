@@ -409,6 +409,9 @@ useEffect(() => {
         photo_url: c.photo_url || null,
         vote_count: 0,
         category: c.category || "Général",
+        // created_at n'a pas de valeur par défaut en base : sans elle,
+        // l'insertion groupée échouait et aucun candidat n'était enregistré.
+        created_at: new Date().toISOString(),
       }));
       const { error: candError } = await supabase.from("candidates").insert(candidatesData);
       if (candError) {
