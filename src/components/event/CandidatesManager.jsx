@@ -409,7 +409,7 @@ export default function CandidatesManager({
                   </div>
                 ) : (
                   <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-white text-sm font-medium truncate">
+                    <span className="text-white text-sm font-medium leading-tight line-clamp-2 break-words">
                       {cand.name}
                     </span>
                     <span className="text-[10px] text-gray-400">
@@ -420,18 +420,31 @@ export default function CandidatesManager({
                 )}
 
                 {isEditing ? (
-                  <Button
-                    size="sm"
-                    className="bg-purple-600 hover:bg-purple-700"
-                    onClick={handleSave}
-                    disabled={saving || !draft.name.trim()}
-                  >
-                    {saving ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Save className="w-3.5 h-3.5" />
-                    )}
-                  </Button>
+                  <div className="flex flex-col gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      className="bg-purple-600 hover:bg-purple-700"
+                      onClick={handleSave}
+                      disabled={saving || !draft.name.trim()}
+                      title="Enregistrer"
+                    >
+                      {saving ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Save className="w-3.5 h-3.5" />
+                      )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-gray-400"
+                      onClick={reset}
+                      disabled={saving}
+                      title="Annuler"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
                 ) : (
                   <>
                     <input
