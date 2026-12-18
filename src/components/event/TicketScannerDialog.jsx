@@ -145,6 +145,10 @@ export default function TicketScannerDialog({
       return;
     }
 
+    // Remise à zéro irréversible du billet (entrées/sorties effacées) :
+    // le bouton est près de « Valider », on demande donc confirmation.
+    if (!window.confirm(`Réinitialiser le billet ${manualCode.toUpperCase()} ? Son historique d'entrée et de sortie sera effacé.`)) return;
+
     setIsResetting(true);
 
     try {
@@ -638,7 +642,7 @@ const exportScansToPDF = () => {
               </Button>
             </div>
           </div>
-          <div className="flex gap-2 mt-2 flex-col sm:flex-row">
+          <div className="flex gap-3 mt-2 flex-col sm:flex-row">
             <Button
               onClick={handleManualSubmit}
               disabled={!manualCode.trim() || !!scanResult}
@@ -656,15 +660,13 @@ const exportScansToPDF = () => {
               title="Réinitialiser le ticket en base"
             >
               {isResetting ? <Loader2 className="animate-spin w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
-              <span className="hidden sm:inline">Réinitialiser</span>
+              <span>Réinitialiser</span>
             </Button>
           </div>
           {debugInfo && (
+            // Message pour l'agent à l'entrée : pas de détail technique.
             <div className="mt-2 p-2 bg-yellow-900/30 border border-yellow-600 rounded text-xs text-yellow-400">
-              <p className="font-bold">🔍 Debug:</p>
-              <p>Code recherché: {debugInfo.searched_code}</p>
-              <p>{debugInfo.message}</p>
-              {debugInfo.suggestion && <p className="text-yellow-300">💡 {debugInfo.suggestion}</p>}
+              <p>Code « {debugInfo.searched_code} » introuvable : vérifie la saisie, sinon refuse l'entrée.</p>
             </div>
           )}
         </div>

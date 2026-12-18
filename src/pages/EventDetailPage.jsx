@@ -1850,8 +1850,11 @@ const EventDetailPage = () => {
 
   const handleToggleSales = async () => {
     if (!canManageEvent) return;
-    setTogglingSales(true);
     const newStatus = !event.is_sales_closed;
+    // Gros bouton rouge sous les statuts : une fermeture par erreur coupe
+    // les ventes en plein jour, on confirme avant.
+    if (newStatus && !window.confirm("Fermer les ventes ? Plus personne ne pourra acheter de billet tant que tu ne les rouvres pas.")) return;
+    setTogglingSales(true);
     try {
       setEvent((prev) => ({ ...prev, is_sales_closed: newStatus }));
       const { error } = await supabase
