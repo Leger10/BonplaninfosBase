@@ -447,12 +447,12 @@ const ProfilePage = () => {
             )}
 
             {isWalletUnlocked && totalPending === 0 && (
-              <Alert className="mt-4 bg-gray-50 border-gray-200">
-                <AlertCircle className="h-4 w-4 text-gray-400" />
-                <AlertTitle className="text-gray-600">
+              <Alert className="mt-4 bg-white/5 border-white/10">
+                <AlertCircle className="h-4 w-4 text-gray-300" />
+                <AlertTitle className="text-gray-100">
                   {t('profile.pendingEarnings.noEarnings')}
                 </AlertTitle>
-                <AlertDescription className="text-gray-500">
+                <AlertDescription className="text-gray-300">
                   {t('profile.pendingEarnings.noEarningsDescription')}
                 </AlertDescription>
               </Alert>
@@ -460,23 +460,23 @@ const ProfilePage = () => {
 
             {/* --- DÉTAIL DES GAINS (remise code promo incluse) --- */}
             {isWalletUnlocked && recentEarnings.length > 0 && (
-              <div className="mt-6 pt-4 border-t border-gray-100">
-                <p className="text-sm font-semibold text-gray-700 mb-2">
+              <div className="mt-6 pt-4 border-t border-white/10">
+                <p className="text-sm font-semibold text-gray-100 mb-2">
                   Détail des gains
                 </p>
                 <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
                   {recentEarnings.map((e) => (
                     <li
                       key={e.id}
-                      className="p-3 rounded-lg border border-gray-100 bg-gray-50/60 text-xs"
+                      className="p-3 rounded-lg border border-white/10 bg-white/5 text-xs"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-gray-700 font-medium break-words">
+                          <p className="text-gray-100 font-medium break-words">
                             {e.description || "Gain"}
                           </p>
                           {e.created_at && (
-                            <p className="text-gray-400 mt-0.5">
+                            <p className="text-gray-300 mt-0.5">
                               {new Date(e.created_at).toLocaleString("fr-FR")}
                             </p>
                           )}
@@ -486,13 +486,13 @@ const ProfilePage = () => {
                             +{Number(e.earnings_coins || 0)}{" "}
                             {t('profile.balance.coins')}
                           </p>
-                          <p className="text-gray-400">
+                          <p className="text-gray-300">
                             {Number(e.earnings_fcfa || 0).toLocaleString("fr-FR")} F
                           </p>
                         </div>
                       </div>
                       {Number(e.platform_commission || 0) > 0 && (
-                        <p className="text-gray-400 mt-1">
+                        <p className="text-gray-300 mt-1">
                           Frais plateforme : −
                           {Number(e.platform_commission || 0).toLocaleString("fr-FR")}{" "}
                           {t('profile.balance.coins')}
