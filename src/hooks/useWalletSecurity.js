@@ -1,7 +1,8 @@
 // hooks/useWalletSecurity.js
 
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/customSupabaseClient'; // AJOUTER CET IMPORT
+import { supabase } from '@/lib/customSupabaseClient';
+import { isWalletUnlockedFor, setWalletUnlocked } from '@/hooks/walletUnlockStore';
 
 export const useWalletSecurity = (userId) => {
   const [isWalletUnlocked, setIsWalletUnlocked] = useState(false);
@@ -13,8 +14,7 @@ export const useWalletSecurity = (userId) => {
     if (!userId) return;
     
     const checkStatus = () => {
-      const unlocked = sessionStorage.getItem(`wallet_unlocked_${userId}`);
-      setIsWalletUnlocked(unlocked === 'true');
+      setIsWalletUnlocked(isWalletUnlockedFor(userId));
       
       // Vérifier si le compte est verrouillé
       const lockedUntil = localStorage.getItem(`wallet_locked_${userId}`);
@@ -64,11 +64,10 @@ export const useWalletSecurity = (userId) => {
 
   const unlockWallet = useCallback(() => {
     if (userId) {
-      sessionStorage.setItem(`wallet_unlocked_${userId}`, 'true');
       setIsWalletUnlocked(true);
       setShowPinModal(false);
       setFailedAttempts(0);
-      window.dispatchEvent(new Event('wallet_security_update'));
+      setWalletUnlocked(userId, true);
     }
   }, [userId]);
 
@@ -102,9 +101,8 @@ export const useWalletSecurity = (userId) => {
 
   const lockWallet = useCallback(() => {
     if (userId) {
-      sessionStorage.removeItem(`wallet_unlocked_${userId}`);
       setIsWalletUnlocked(false);
-      window.dispatchEvent(new Event('wallet_security_update'));
+      setWalletUnlocked(userId, false);
     }
   }, [userId]);
 

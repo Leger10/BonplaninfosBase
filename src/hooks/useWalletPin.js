@@ -1,48 +1,31 @@
 import { useState, useEffect } from 'react';
+import { isWalletUnlockedFor, setWalletUnlocked } from '@/hooks/walletUnlockStore';
 
 /**
- * Hook personnalisé pour gérer l'état de déverrouillage du portefeuille.
- * Implémente la persistance via sessionStorage avec une expiration de 15 minutes.
+ * État de déverrouillage du portefeuille (page Portefeuille).
+ * Partagé avec le profil via walletUnlockStore : 15 minutes par onglet.
  */
 export const useWalletPin = (userId) => {
     const [isUnlocked, setIsUnlocked] = useState(false);
 
     useEffect(() => {
-        if (!userId) return;
-        
-        const key = `walletPinUnlocked_${userId}`;
-        const stored = sessionStorage.getItem(key);
-        
-        if (stored) {
-            try {
-                const { timestamp } = JSON.parse(stored);
-                // Vérifier si le timestamp n'est pas dépassé (15 minutes = 15 * 60 * 1000 = 900000 ms)
-                if (Date.now() - timestamp < 900000) {
-                    setIsUnlocked(true);
-                } else {
-                    // Expiré
-                    sessionStorage.removeItem(key);
-                    setIsUnlocked(false);
-                }
-            } catch (e) {
-                sessionStorage.removeItem(key);
-                setIsUnlocked(false);
-            }
-        }
+        if (!userId) return undefined;
+        const sync = () => setIsUnlocked(isWalletUnlockedFor(userId));
+        sync();
+        window.addEventListener('wallet_security_update', sync);
+        return () => window.removeEventListener('wallet_security_update', sync);
     }, [userId]);
 
     const unlock = () => {
         if (!userId) return;
-        const key = `walletPinUnlocked_${userId}`;
-        sessionStorage.setItem(key, JSON.stringify({ timestamp: Date.now() }));
         setIsUnlocked(true);
+        setWalletUnlocked(userId, true);
     };
 
     const lock = () => {
         if (!userId) return;
-        const key = `walletPinUnlocked_${userId}`;
-        sessionStorage.removeItem(key);
         setIsUnlocked(false);
+        setWalletUnlocked(userId, false);
     };
 
     return { isUnlocked, unlock, lock };
