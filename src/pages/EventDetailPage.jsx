@@ -1646,6 +1646,27 @@ const EventDetailPage = () => {
   }, [id, event, userId]);
 
   const isOwner = user && event?.organizer_id === user.id;
+
+  // Agent de contrôle délégué par l'organisateur (onglet « Équipe de scan ») :
+  // il n'a pas le panneau Administration, mais doit pouvoir scanner les
+  // billets de cet événement. Avant, seul le compte de l'organisateur le
+  // pouvait, et ses employés se connectaient avec ses identifiants.
+  const [isScanAgent, setIsScanAgent] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    if (!user || !event?.organizer_id || event.organizer_id === user.id || event.event_type !== "ticketing") {
+      setIsScanAgent(false);
+      return undefined;
+    }
+    supabase
+      .rpc("list_scan_agents", {})
+      .then(({ data, error }) => {
+        if (!alive || error) return;
+        setIsScanAgent((data?.scans_for_organizers || []).includes(event.organizer_id));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [user, event?.organizer_id, event?.event_type]);
   const isInfluencer = user && event?.organizer_id !== user.id;
   const canManageEvent =
     isOwner ||
@@ -2261,6 +2282,25 @@ const EventDetailPage = () => {
 
           {/* Sidebar droite */}
           <div className="space-y-6">
+            {!canManageEvent && isScanAgent && (
+              <Card className="bg-gray-900/80 backdrop-blur-sm border-amber-600/50 shadow-xl overflow-hidden">
+                <div className="p-4 space-y-3">
+                  <h3 className="font-bold text-amber-300 flex items-center gap-2">
+                    <Scan className="w-4 h-4" /> Contrôle des entrées
+                  </h3>
+                  <p className="text-sm text-gray-300">
+                    Tu es agent de contrôle pour cet organisateur : scanne les billets à l'entrée et à la sortie.
+                  </p>
+                  <Button
+                    onClick={() => setShowScannerModal(true)}
+                    className="w-full font-bold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 shadow-lg"
+                    size="lg"
+                  >
+                    <Scan className="w-5 h-5 mr-2" /> {t("eventDetail.admin.scanTickets")}
+                  </Button>
+                </div>
+              </Card>
+            )}
             {canManageEvent && (
               <Card className="bg-gray-900/80 backdrop-blur-sm border-blue-800/50 shadow-xl overflow-hidden">
                 <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 p-3 border-b border-blue-800/30">
