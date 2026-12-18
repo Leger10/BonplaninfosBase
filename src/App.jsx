@@ -6,62 +6,82 @@ import { DataProvider, useData } from "@/contexts/DataContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import MainLayout from "@/components/layout/MainLayout";
 import HomePage from "@/pages/HomePage";
-import AuthPage from "@/pages/AuthPage";
-import ProfilePage from "@/pages/ProfilePage";
-import EventsPage from "@/pages/EventsPage";
-import CreateEventPage from "@/pages/CreateEventPage";
-import EventDetailPage from "@/pages/EventDetailPage";
-import AdminDashboard from "@/pages/AdminDashboard";
-import AdminUsersPage from "@/pages/AdminUsersPage";
-import SecretaryDashboard from "@/pages/SecretaryDashboard";
-import WalletPage from "@/pages/WalletPage";
-import SettingsPage from "@/pages/SettingsPage";
-import PromotionsPage from "@/pages/PromotionsPage";
-import CreatePromotionPage from "@/pages/CreatePromotionPage";
-import NotificationsPage from "@/pages/NotificationsPage";
-import TermsPage from "@/pages/TermsPage";
-import NewsPage from "@/pages/NewsPage";
-import BoostPage from "@/pages/BoostPage";
-import MarketingPage from "@/pages/MarketingPage";
-import PartnerSignupPage from "@/pages/PartnerSignupPage";
-import PartnershipContractPage from "@/pages/PartnershipContractPage";
-import BusinessPartnerPage from "@/pages/BusinessPartnerPage";
+const AuthPage = lazyPage(() => import("@/pages/AuthPage"));
+const ProfilePage = lazyPage(() => import("@/pages/ProfilePage"));
+const EventsPage = lazyPage(() => import("@/pages/EventsPage"));
+const CreateEventPage = lazyPage(() => import("@/pages/CreateEventPage"));
+const EventDetailPage = lazyPage(() => import("@/pages/EventDetailPage"));
+const AdminDashboard = lazyPage(() => import("@/pages/AdminDashboard"));
+const AdminUsersPage = lazyPage(() => import("@/pages/AdminUsersPage"));
+const SecretaryDashboard = lazyPage(() => import("@/pages/SecretaryDashboard"));
+const WalletPage = lazyPage(() => import("@/pages/WalletPage"));
+const SettingsPage = lazyPage(() => import("@/pages/SettingsPage"));
+const PromotionsPage = lazyPage(() => import("@/pages/PromotionsPage"));
+const CreatePromotionPage = lazyPage(() => import("@/pages/CreatePromotionPage"));
+const NotificationsPage = lazyPage(() => import("@/pages/NotificationsPage"));
+const TermsPage = lazyPage(() => import("@/pages/TermsPage"));
+const NewsPage = lazyPage(() => import("@/pages/NewsPage"));
+const BoostPage = lazyPage(() => import("@/pages/BoostPage"));
+const MarketingPage = lazyPage(() => import("@/pages/MarketingPage"));
+const PartnerSignupPage = lazyPage(() => import("@/pages/PartnerSignupPage"));
+const PartnershipContractPage = lazyPage(() => import("@/pages/PartnershipContractPage"));
+const BusinessPartnerPage = lazyPage(() => import("@/pages/BusinessPartnerPage"));
 import MandatoryVideoPopup from "@/components/video/MandatoryVideoPopup";
-import AboutPage from "@/pages/AboutPage";
-import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
-import HelpCenterPage from "@/pages/HelpCenterPage";
-import LegalMentionsPage from "@/pages/LegalMentionsPage";
-import HowItWorksPage from "@/pages/HowItWorksPage";
-import PricingPage from "@/pages/PricingPage";
-import PaymentSuccessPage from "@/pages/PaymentSuccessPage";
-import PaymentCancelPage from "@/pages/PaymentCancelPage";
-import ContestsPage from "@/pages/ContestsPage";
-import ContestDetailPage from "@/pages/ContestDetailPage";
-import DiscoverPage from "@/pages/DiscoverPage";
-import CoinPacksPage from "@/pages/CoinPacksPage";
-import CreditPacksPage from "@/pages/CreditPacksPage";
-import PaymentRedirectPage from "@/pages/PaymentRedirectPage";
-import CreateRaffleEventPage from "@/pages/CreateRaffleEventPage";
-import CreateVotingEventPage from "@/pages/CreateVotingEventPage";
-import CreateStandEventPage from "@/pages/CreateStandEventPage";
-import CreateTicketingEventPage from "@/pages/CreateTicketingEventPage";
-import PaymentCheckoutPage from "@/pages/PaymentCheckoutPage";
-import CreateSimpleEventPage from "@/pages/CreateSimpleEventPage";
-import AddLocationPage from "@/pages/AddLocationPage";
-import VerifyTicketPage from "@/pages/VerifyTicketPage";
-import DataProtectionPage from "@/pages/DataProtectionPage";
-import UserGuidePage from "@/pages/UserGuidePage";
-import FaqPage from "@/pages/FaqPage";
-import DocumentationPage from "@/pages/DocumentationPage";
-import HelpCenterPageView from "@/pages/HelpCenterPageView";
-import SponsorsPage from "@/pages/SponsorsPage";
+const AboutPage = lazyPage(() => import("@/pages/AboutPage"));
+const PrivacyPolicyPage = lazyPage(() => import("@/pages/PrivacyPolicyPage"));
+const HelpCenterPage = lazyPage(() => import("@/pages/HelpCenterPage"));
+const LegalMentionsPage = lazyPage(() => import("@/pages/LegalMentionsPage"));
+const HowItWorksPage = lazyPage(() => import("@/pages/HowItWorksPage"));
+const PricingPage = lazyPage(() => import("@/pages/PricingPage"));
+const PaymentSuccessPage = lazyPage(() => import("@/pages/PaymentSuccessPage"));
+const PaymentCancelPage = lazyPage(() => import("@/pages/PaymentCancelPage"));
+const ContestsPage = lazyPage(() => import("@/pages/ContestsPage"));
+const ContestDetailPage = lazyPage(() => import("@/pages/ContestDetailPage"));
+const DiscoverPage = lazyPage(() => import("@/pages/DiscoverPage"));
+const CoinPacksPage = lazyPage(() => import("@/pages/CoinPacksPage"));
+const CreditPacksPage = lazyPage(() => import("@/pages/CreditPacksPage"));
+const PaymentRedirectPage = lazyPage(() => import("@/pages/PaymentRedirectPage"));
+const CreateRaffleEventPage = lazyPage(() => import("@/pages/CreateRaffleEventPage"));
+const CreateVotingEventPage = lazyPage(() => import("@/pages/CreateVotingEventPage"));
+const CreateStandEventPage = lazyPage(() => import("@/pages/CreateStandEventPage"));
+const CreateTicketingEventPage = lazyPage(() => import("@/pages/CreateTicketingEventPage"));
+const PaymentCheckoutPage = lazyPage(() => import("@/pages/PaymentCheckoutPage"));
+const CreateSimpleEventPage = lazyPage(() => import("@/pages/CreateSimpleEventPage"));
+const AddLocationPage = lazyPage(() => import("@/pages/AddLocationPage"));
+const VerifyTicketPage = lazyPage(() => import("@/pages/VerifyTicketPage"));
+const DataProtectionPage = lazyPage(() => import("@/pages/DataProtectionPage"));
+const UserGuidePage = lazyPage(() => import("@/pages/UserGuidePage"));
+const FaqPage = lazyPage(() => import("@/pages/FaqPage"));
+const DocumentationPage = lazyPage(() => import("@/pages/DocumentationPage"));
+const HelpCenterPageView = lazyPage(() => import("@/pages/HelpCenterPageView"));
+const SponsorsPage = lazyPage(() => import("@/pages/SponsorsPage"));
 import PushNotificationManager from "@/components/PushNotificationManager";
 import WelcomePopup from "@/components/WelcomePopup";
 import FloatingActionButton from "@/components/layout/FloatingActionButton";
 import InstallPWAButton from "@/components/InstallPWAButton";
 import PWAInstallPremiumPopup from "@/components/PWAInstallPremiumPopup";
-import CouponsPage from "@/pages/CouponsPage";
-import StandBookingDetails from './pages/StandBookingDetails';
+
+// Pages chargées à la demande : le fichier principal ne contient plus les
+// 50 pages du site. Si un morceau a disparu après un redéploiement (onglet
+// ouvert depuis longtemps), on recharge la page une fois.
+function lazyPage(loader) {
+  return React.lazy(() =>
+    loader().catch((err) => {
+      const key = "bp_chunk_reload";
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    }).then((mod) => {
+      sessionStorage.removeItem("bp_chunk_reload");
+      return mod;
+    }),
+  );
+}
+const CouponsPage = lazyPage(() => import("@/pages/CouponsPage"));
+const StandBookingDetails = lazyPage(() => import("./pages/StandBookingDetails"));
 // Composant pour synchroniser l'état d'authentification avec le contexte de données
 const AuthSync = () => {
   const { setForceRefresh } = useAuth();
