@@ -70,17 +70,20 @@ youtubeTutorialsRouter.get('/info/:id', async (req, res) => {
     const r = await fetch(url, { signal: ctrl.signal });
     if (!r.ok) return res.status(404).json({ error: 'Vidéo introuvable ou privée' });
     const d = await r.json();
-    // Short ou non : youtube.com/shorts/<id> répond 200 pour un Short et
-    // redirige vers /watch pour une vidéo classique (oEmbed avec un lien
-    // /watch donne toujours un format paysage).
+    // Short ou non : oEmbed interrogé avec le lien /shorts/ renvoie un format
+    // portrait (hauteur > largeur) seulement pour un vrai Short. (Le test de
+    // redirection de youtube.com/shorts/ échoue depuis le serveur, qui reçoit
+    // la page de consentement de YouTube.)
     let short = false;
     try {
-      const s = await fetch(`https://www.youtube.com/shorts/${id}`, {
-        redirect: 'manual',
-        signal: ctrl.signal,
-        headers: { 'User-Agent': 'Mozilla/5.0' },
-      });
-      short = s.status === 200;
+      const s = await fetch(
+        `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/shorts/' + id)}`,
+        { signal: ctrl.signal },
+      );
+      if (s.ok) {
+        const o = await s.json();
+        short = Number(o.height) > Number(o.width);
+      }
     } catch {
       short = false;
     }
