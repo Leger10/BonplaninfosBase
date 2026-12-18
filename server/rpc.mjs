@@ -3126,24 +3126,34 @@ const HANDLERS = {
     const now = new Date();
 
     const newBalance = available - amountPi;
-    await dbc.profiles.update({
-      where: { id: organizerId },
-      data: { available_earnings: newBalance, updated_at: now },
+    // Débit du solde et création de la demande dans la MÊME transaction :
+    // avant, `platformFeeRate` (non défini ici) levait une erreur APRÈS le
+    // débit, et le vendeur perdait ses gains sans demande enregistrée.
+    const request = await dbc.$transaction(async (tx) => {
+      const debited = await tx.profiles.updateMany({
+        where: { id: organizerId, available_earnings: { gte: amountPi } },
+        data: { available_earnings: { decrement: amountPi }, updated_at: now },
+      });
+      if (!debited.count) throw new Error('INSUFFICIENT_AVAILABLE');
+      return tx.organizer_withdrawal_requests.create({
+        data: {
+          id: uuidv4(),
+          organizer_id: organizerId,
+          amount_pi: amountPi,
+          amount_fcfa: amountFcfa,
+          fees: feeFcfa,
+          net_amount: netFcfa,
+          payment_details: JSON.stringify({ ...details, fee_percent: details.fee_percent ?? withdrawalFeeRate * 100 }),
+          status: 'pending',
+          validation_status: 'pending',
+          requested_at: now,
+        },
+      });
+    }).catch((e) => {
+      if (e?.message === 'INSUFFICIENT_AVAILABLE') return null;
+      throw e;
     });
-    const request = await dbc.organizer_withdrawal_requests.create({
-      data: {
-        id: uuidv4(),
-        organizer_id: organizerId,
-        amount_pi: amountPi,
-        amount_fcfa: amountFcfa,
-        fees: feeFcfa,
-        net_amount: netFcfa,
-        payment_details: JSON.stringify({ ...details, fee_percent: details.fee_percent ?? platformFeeRate * 100 }),
-        status: 'pending',
-        validation_status: 'pending',
-        requested_at: now,
-      },
-    });
+    if (!request) return ok({ success: false, message: 'Solde de gains disponible insuffisant.' });
     await dbc.notifications
       .create({
         data: {

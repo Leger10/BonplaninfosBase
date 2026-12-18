@@ -116,7 +116,7 @@ const WithdrawalTab = () => {
           <CardContent className="p-6 md:p-8 relative z-10">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                   <div>
-                      <p className="text-emerald-100 font-medium mb-1">Total Disponible (Global)</p>
+                      <p className="text-emerald-100 font-medium mb-1">Disponible pour un retrait</p>
                       <h2 className="text-4xl md:text-5xl font-bold mb-2">{balances.total.toLocaleString()} pièces</h2>
                       <p className="text-emerald-50 opacity-90 text-lg">
                           ≈ {formatCurrency(balances.total * rate)}
@@ -147,11 +147,11 @@ const WithdrawalTab = () => {
              {/* Event Earnings (Direct) */}
              <StatCard 
                 icon={DollarSign} 
-                title="Solde Événements (Direct)" 
+                title="Gains en attente de transfert" 
                 value={balances.event} 
                 colorClass="text-emerald-600" 
                 bgClass="bg-emerald-50/30" 
-                description="Billetterie, Tombolas, Votes, Stands (Dispo 24/7)"
+                description="Billetterie, tombolas, votes, stands. Pas encore retirables : transfère-les depuis l'onglet « Créateur » pour les ajouter au montant disponible."
                 restricted={false}
              />
 
@@ -162,7 +162,9 @@ const WithdrawalTab = () => {
                 value={balances.pool} 
                 colorClass="text-indigo-600" 
                 bgClass="bg-indigo-50/30" 
-                description={`Vues & Bonus. Retrait uniquement le ${withdrawalConfig.withdrawal_dates?.join(', ')} du mois.`}
+                description={withdrawalConfig.withdrawal_dates?.length
+                  ? `Vues & Bonus. Retrait uniquement le ${withdrawalConfig.withdrawal_dates.join(', ')} du mois.`
+                  : 'Vues & Bonus. Date de retrait pas encore fixée par l’administration.'}
                 restricted={true}
                 open={isPoolWithdrawalOpen}
              />
@@ -207,7 +209,7 @@ const WithdrawalTab = () => {
                                   </td>
                                   <td className="px-4 py-3">
                                       <div className="font-bold text-base">{req.amount_pi} pièces</div>
-                                      <div className="text-xs text-muted-foreground">{formatCurrency(req.amount_fcfa)}</div>
+                                      <div className="text-xs text-muted-foreground">{formatCurrency((Number(req.amount_pi) || 0) * rate)}</div>
                                   </td>
                                   <td className="px-4 py-3 hidden md:table-cell">
                                       <Badge variant="outline">{req.payment_details?.method || req.withdrawal_method}</Badge>
