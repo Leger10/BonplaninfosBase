@@ -42,7 +42,7 @@ const CREDIT_PACKS = [
     name: "Pack Débutant",
     amount: 500,
     coins: 50,
-    features: ["50 Crédits", "Idéal pour tester", "Validité illimitée", "Sans engagement"],
+    features: ["50 pièces", "Idéal pour tester", "Validité illimitée", "Sans engagement"],
     icon: Coins,
     color: "text-yellow-400",
     popular: false,
@@ -52,7 +52,7 @@ const CREDIT_PACKS = [
     name: "Pack Standard",
     amount: 1000,
     coins: 100,
-    features: ["100 Crédits", "Participation simple", "Support standard", "Recharge rapide"],
+    features: ["100 pièces", "Participation simple", "Support standard", "Recharge rapide"],
     icon: Zap,
     color: "text-blue-400",
     popular: true,
@@ -62,7 +62,7 @@ const CREDIT_PACKS = [
     name: "Pack Start",
     amount: 5000,
     coins: 500,
-    features: ["500 Crédits", "Création d'événements", "Boost léger", "Support prioritaire"],
+    features: ["500 pièces", "Création d'événements", "Boost léger", "Support prioritaire"],
     icon: Star,
     color: "text-indigo-400",
     badge: "🔥 Choix intelligent",
@@ -73,7 +73,7 @@ const CREDIT_PACKS = [
     name: "Pack Premium",
     amount: 10000,
     coins: 1000,
-    features: ["1000 Crédits", "Visibilité accrue", "Support prioritaire", "Badge exclusif"],
+    features: ["1000 pièces", "Visibilité accrue", "Support prioritaire"],
     icon: Sparkles,
     color: "text-purple-400",
     badge: "🚀 Le plus acheté",
@@ -84,7 +84,7 @@ const CREDIT_PACKS = [
     name: "Pack VIP",
     amount: 25000,
     coins: 2500,
-    features: ["2500 Crédits", "Statut VIP", "Support dédié", "Accès anticipé"],
+    features: ["2500 pièces", "Support dédié"],
     icon: Crown,
     color: "text-red-400",
     badge: "👑 Élite",
@@ -95,7 +95,7 @@ const CREDIT_PACKS = [
     name: "Pack King",
     amount: 50000,
     coins: 5000,
-    features: ["5000 Crédits", "Boost Maximum", "Partenariat exclusif", "Compte prioritaire"],
+    features: ["5000 pièces", "Boost maximum", "Support dédié"],
     icon: Crown,
     color: "text-orange-400",
     badge: "🏆 Ultime",
@@ -292,7 +292,7 @@ const CreditPacksPage = () => {
     if (!user) {
       toast({
         title: "Connexion requise",
-        description: "Veuillez vous connecter pour acheter des crédits.",
+        description: "Veuillez vous connecter pour acheter des pièces.",
         variant: "destructive",
       });
       navigate("/auth?redirect=/packs");
@@ -352,7 +352,7 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
 
       toast({
         title: "✅ Compte crédité !",
-        description: `+${result.coins_added || ussdCoins} crédits · ${result.message || 'Paiement en attente de validation'}`,
+        description: `+${result.coins_added || ussdCoins} pièces · ${result.message || 'Paiement en attente de validation'}`,
         className: "bg-green-600 text-white",
       });
       setUssdSuccess(true);
@@ -436,8 +436,8 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
     <div className="min-h-screen bg-gradient-to-b from-black to-gray-900 py-12 px-4 text-gray-100">
       <MultilingualSeoHead
         pageData={{
-          title: "Acheter des Crédits - Recharge BonPlanInfos",
-          description: "Rechargez votre compte en crédits BonPlanInfos. Paiement sécurisé par Orange Money, Moov Money. Crédits immédiats.",
+          title: "Acheter des pièces - Recharge BonPlanInfos",
+          description: "Rechargez votre compte en pièces BonPlanInfos par Mobile Money. Les pièces sont ajoutées dès que l'équipe a vérifié le paiement.",
         }}
       />
 
@@ -524,27 +524,29 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
           </div>
 
           <h1 className="text-4xl md:text-6xl font-extrabold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
-            💳 Recharge de crédits
+            💳 Recharge de pièces
           </h1>
           
           <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Rechargez votre compte en <strong className="text-yellow-400">moins de 30 secondes</strong>.
-            Crédits disponibles <strong className="text-green-400">immédiatement</strong>.
+            Rechargez par <strong className="text-yellow-400">Mobile Money</strong> en quelques minutes.
+            Tes pièces sont ajoutées <strong className="text-green-400">dès que l'équipe a vérifié ton paiement</strong>.
           </p>
 
           {/* Preuve sociale - Statistiques */}
           <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-gray-400">
-            <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-full">
-              <Users className="w-4 h-4 text-yellow-400" />
-              <span><strong className="text-white">{totalRecharges || 1250}+</strong> recharges effectuées</span>
-            </div>
+            {totalRecharges > 0 && (
+              <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-full">
+                <Users className="w-4 h-4 text-yellow-400" />
+                <span><strong className="text-white">{totalRecharges}</strong> recharges effectuées</span>
+              </div>
+            )}
             <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-full">
               <Shield className="w-4 h-4 text-green-400" />
               <span>Paiement sécurisé</span>
             </div>
             <div className="flex items-center gap-2 bg-gray-800/50 px-4 py-2 rounded-full">
               <MessageCircle className="w-4 h-4 text-blue-400" />
-              <span>Support 24/7</span>
+              <span>Assistance WhatsApp</span>
             </div>
           </div>
 
@@ -644,7 +646,7 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
                   Rechargez dès maintenant
                 </p>
                 <p className="text-gray-500 text-[10px] mt-2">
-                  🔒 Paiement sécurisé par Orange Money / Moov Money • Crédits immédiats
+                  🔒 Paiement Mobile Money • Pièces ajoutées après vérification
                 </p>
               </div>
             )}
@@ -697,7 +699,7 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
                   </div>
                   <div className="inline-flex items-center bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold">
                     <Coins className="w-3 h-3 mr-1" />
-                    {totalCoins.toLocaleString()} Crédits
+                    {totalCoins.toLocaleString()} pièces
                   </div>
                   <div className="text-xs text-gray-500 mt-1">
                     (Soit {valueInFcfa.toLocaleString()} FCFA)
@@ -786,7 +788,7 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
                       <span className="font-bold text-yellow-300 text-base">
                         {Math.floor(parseInt(customAmount) / 10).toLocaleString()}
                       </span>{" "}
-                      crédits
+                      pièces
                     </p>
                   </div>
                 )}
@@ -831,7 +833,7 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
                 <div>
                   <span className="text-green-400 font-bold block">2. Payez</span>
                   <p className="text-gray-400 text-xs">
-                    Orange Money, Moov Money
+                    Mobile Money
                   </p>
                   <p className="text-gray-500 text-[10px] mt-1">
                     → Paiement sécurisé
@@ -846,7 +848,7 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
                 <div>
                   <span className="text-purple-400 font-bold block">3. Utilisez</span>
                   <p className="text-gray-400 text-xs">
-                    Crédits disponibles immédiatement
+                    Pièces ajoutées après vérification du paiement
                   </p>
                   <p className="text-gray-500 text-[10px] mt-1">
                     → Sur tous les événements
@@ -863,11 +865,11 @@ const startUSSDFlow = async (amountFcfa, coinsAmount, packId) => {
               </div>
               <div className="flex items-center gap-1">
                 <Clock className="w-3 h-3 text-blue-400" />
-                <span>Crédits immédiats</span>
+                <span>Vérification rapide</span>
               </div>
               <div className="flex items-center gap-1">
                 <MessageCircle className="w-3 h-3 text-orange-400" />
-                <span>Support 24/7</span>
+                <span>Assistance WhatsApp</span>
               </div>
             </div>
 

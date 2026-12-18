@@ -495,7 +495,7 @@ export const PromoCodeGenerator = ({
     <div className="flex items-center justify-center gap-2 mt-3 pt-2 border-t border-emerald-500/20">
       <span className="text-sm text-amber-400/80 animate-pulse">✨</span>
       <p className="text-xs text-emerald-200/80 text-center font-medium tracking-wide">
-        Statut PREMIUM • Commission automatique sous 24h
+        Commission versée automatiquement à chaque vente
       </p>
       <span className="text-sm text-amber-400/80 animate-pulse">✨</span>
     </div>
