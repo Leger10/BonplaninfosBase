@@ -374,6 +374,11 @@ app.listen(PORT, () => {
   console.log(`  Media : ${MEDIA_ROOT}`);
 });
 
+// Tables ajoutees apres la mise en production (voir ensureSchema.mjs).
+import('./ensureSchema.mjs')
+  .then((m) => m.ensureSchema())
+  .catch((e) => console.error('[schema]', e?.message?.split('\n')[0]));
+
 // Worker des notifications push (rappels + annonces + confirmations).
 // Desactivable avec PUSH_WORKER_ENABLED=false (le cron /api/cron/push prend
 // alors le relais). N'empeche jamais le demarrage du serveur.
