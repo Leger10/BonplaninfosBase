@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Share, 
@@ -46,7 +47,10 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
     </div>
   );
 
-  return (
+  // Rendu dans <body> : ouvert depuis l'en-tête (sticky + flou), un
+  // « fixed » serait positionné par rapport à l'en-tête et sortirait de l'écran.
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-4">
@@ -101,7 +105,8 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

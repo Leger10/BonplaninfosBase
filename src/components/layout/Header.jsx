@@ -152,11 +152,11 @@ const MobileMenu = ({ navLinks, user, userProfile, handleLogout, isMenuOpen, set
         </div>
         <SheetFooter className="p-4 border-t flex-col sm:flex-col sm:space-x-0 gap-4">
           <div className="flex items-center justify-between w-full">
-            <span className="text-sm text-muted-foreground">{t('theme')}</span>
+            <span className="text-sm text-muted-foreground">{t('theme', { defaultValue: 'Thème' })}</span>
             <ThemeToggle />
           </div>
           <div className="flex items-center justify-between w-full">
-            <span className="text-sm text-muted-foreground">{t('language')}</span>
+            <span className="text-sm text-muted-foreground">{t('language', { defaultValue: 'Langue' })}</span>
             <LanguageSwitcher />
           </div>
         </SheetFooter>
