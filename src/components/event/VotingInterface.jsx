@@ -555,8 +555,11 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
     }
 
     setConfirmation({ isOpen: false });
+    // Sans compte : vote payé par Mobile Money (le serveur crée un compte
+    // invité à partir du numéro et ajoute les voix après validation).
     if (!user) {
-      navigate("/auth");
+      setUssdSuccess(false);
+      setShowUSSDModal(true);
       return;
     }
 
@@ -739,9 +742,11 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
         candidateId: candidate.id,
         voteCount,
         votePricePi: votePrice || 1,
-        attendeeName: user?.user_metadata?.full_name || user?.email || "Inconnu",
-        userEmail: user?.email || null,
-        isGuest: false,
+        // Invité : un compte par numéro, sur une adresse du domaine
+        // BonPlanInfos (et non une adresse gmail inventée et partagée).
+        attendeeName: user?.user_metadata?.full_name || user?.email || `Votant ${String(phoneInput || "").replace(/\D/g, "").slice(-8)}`,
+        userEmail: user?.email || (user ? null : `votant-${String(phoneInput || "").replace(/\D/g, "")}@invite.bonplaninfos.net`),
+        isGuest: !user,
       }),
     });
     const text = await response.text();
@@ -867,26 +872,13 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
         </div>
 
         {!isVotingLocked ? (
-          !user && !isFreeVoting ? (
-            <div className="space-y-3 p-3 bg-gradient-to-r from-blue-900/30 to-indigo-900/30 rounded-xl border border-blue-700/30 text-center">
-              <UserCircle className="w-8 h-8 text-blue-400 mx-auto mb-2" />
-              <p className="text-sm text-blue-300 font-medium">
-                Connectez-vous pour voter !
-              </p>
-              <Button
-                onClick={() => navigate("/auth")}
-                variant="outline"
-                size="sm"
-                className="w-full border-blue-600 text-blue-400 hover:bg-blue-950/50"
-              >
-                Se connecter / S'inscrire
-              </Button>
-              <p className="text-[10px] text-gray-400 mt-2">
-                1 vote = {votePrice} pièces (≈ {votePrice * coinRate} FCFA)
-              </p>
-            </div>
-          ) : (
+          (
             <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+              {!user && !isFreeVoting && (
+                <p className="text-[11px] text-blue-300 text-center">
+                  Sans compte : touche « Voter » et paie tes voix par Mobile Money.
+                </p>
+              )}
               <div className="flex items-center justify-between bg-gray-800 p-1.5 rounded-lg border border-gray-700/50">
                 <Button
                   variant="ghost"
@@ -915,8 +907,8 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
                     if (!user && !isFreeVoting) {
                       navigate("/auth");
                       toast({
-                        title: "Connexion requise",
-                        description: "Connectez-vous pour ajouter des votes",
+                        title: "Panier réservé aux comptes",
+                        description: "Sans compte, touche « Voter » pour payer tes voix par Mobile Money.",
                         variant: "destructive",
                       });
                       return;
@@ -1369,7 +1361,7 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
                   {ussdFcfa.toLocaleString("fr-FR")} FCFA.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <div className="flex gap-2 my-2">
+              {user && (<div className="flex gap-2 my-2">
                 <Button
                   variant={votePaymentMethod === "coins" ? "default" : "outline"}
                   onClick={() => setVotePaymentMethod("coins")}
@@ -1384,10 +1376,10 @@ if (maxVotesPerUser > 0 && !(maxVotesPerPhone > 0 && storedPhone) && used + vote
                   className="flex-1"
                   size="sm"
                 >
-                  <Trophy className="w-4 h-4 mr-1" /> Payer par Orange Money
+                  <Trophy className="w-4 h-4 mr-1" /> Payer par Mobile Money
                 </Button>
-              </div>
-              {votePaymentMethod === "coins" ? (
+              </div>)}
+              {votePaymentMethod === "coins" && user ? (
                 <p className="text-xs text-gray-400 text-center">
                   {totalCostPi} pièces (≈ {ussdFcfa.toLocaleString("fr-FR")}{" "}
                   FCFA) seront retirées de votre solde.
