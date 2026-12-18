@@ -27,7 +27,7 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
     <div className="space-y-5">
       <Step icon={<Share className="w-6 h-6 text-blue-500" />} text="Dans Safari, appuyez sur **Partager** (le carré avec une flèche vers le haut)." />
       <Step icon={<PlusSquare className="w-6 h-6 text-green-500" />} text="Faites défiler et sélectionnez **Sur l'écran d'accueil**." />
-      <Step icon={<div className="font-bold text-white bg-blue-600 px-3 py-1.5 rounded-md text-sm">Ajouter</div>} text="Appuyez sur **Ajouter** en haut à droite." />
+      <Step icon={<div className="font-bold text-white bg-blue-600 px-2 py-1 rounded-md text-xs">Ajouter</div>} text="Appuyez sur **Ajouter** en haut à droite." />
     </div>
   );
 
@@ -35,7 +35,7 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
     <div className="space-y-5">
       <Step icon={<MoreVertical className="w-6 h-6 text-gray-300" />} text="Appuyez sur le **menu à trois points** (⋮) de Chrome." />
       <Step icon={<Download className="w-6 h-6 text-blue-500" />} text="Sélectionnez **Installer l'application** ou **Ajouter à l'écran d'accueil**." />
-      <Step icon={<div className="font-bold text-white bg-green-600 px-3 py-1.5 rounded-md text-sm">Installer</div>} text="Confirmez l'installation." />
+      <Step icon={<div className="font-bold text-white bg-green-600 px-2 py-1 rounded-md text-xs">Installer</div>} text="Confirmez l'installation." />
     </div>
   );
 
@@ -112,7 +112,7 @@ const PWAInstallGuide = ({ isOpen, onClose }) => {
 
 const Step = ({ icon, text }) => (
   <div className="flex items-center gap-4 bg-gray-900/50 p-4 rounded-2xl border border-gray-800">
-    <div className="w-12 h-12 bg-black rounded-xl flex items-center justify-center border border-gray-700">
+    <div className="min-w-[3rem] h-12 px-1.5 shrink-0 bg-black rounded-xl flex items-center justify-center border border-gray-700">
       {icon}
     </div>
     <p className="text-sm font-medium leading-tight text-gray-200">
