@@ -595,7 +595,7 @@ async function creditOrganizerEarnings(params = {}) {
     });
     pendingTotal = Number(updated?.total_earnings ?? coins);
   } catch (e) {
-    console.error('�s�️ total_earnings non incrémenté:', e.message);
+    console.error('⚠️ total_earnings non incrémenté:', e.message);
   }
   return { success: true, earning_id: row.id, pending_coins: pendingTotal, platform_commission: platformCommission };
 }
@@ -794,7 +794,7 @@ async function adjustTicketStock({ p_event_id, p_lines, p_delta, p_evidence_row_
     });
   } catch (e) {
     if (e && e.__stock) return { success: false, code: e.code, message: e.message };
-    console.error('�O Ajustement de stock échoué:', e?.message);
+    console.error('❌ Ajustement de stock échoué:', e?.message);
     return { success: false, code: 'STOCK_UPDATE_FAILED', message: e?.message?.split('\n')[0] || 'Ajustement de stock impossible' };
   }
 }
@@ -1196,7 +1196,7 @@ const HANDLERS = {
       },
     });
     await db().notifications.create({
-      data: { user_id: p_user_id, title: '�s�️ Un débit a été effectué sur votre compte', message: `Votre compte a été débité de ${amount} pièces. Raison: ${p_reason || 'Débit administratif.'}`, type: 'system', data: JSON.stringify({ amount, reason: p_reason }), sound_enabled: true, sound_effect: 'alert', is_read: false, is_global: false },
+      data: { user_id: p_user_id, title: '⚠️ Un débit a été effectué sur votre compte', message: `Votre compte a été débité de ${amount} pièces. Raison: ${p_reason || 'Débit administratif.'}`, type: 'system', data: JSON.stringify({ amount, reason: p_reason }), sound_enabled: true, sound_effect: 'alert', is_read: false, is_global: false },
     });
     return ok({ success: true, message: 'Le compte a été débité avec succès.', coin_balance: (profile.coin_balance || 0) - paidUsed, free_coin_balance: (profile.free_coin_balance || 0) - freeUsed });
   },
@@ -1297,7 +1297,7 @@ const HANDLERS = {
     return ok({ success: true, message: 'Crédit inversé', reversed_id: p_log_id });
   },
 
-  // ---------- �?vénements ----------
+  // ---------- Événements ----------
   async delete_event_completely(args, actor) {
     const { p_event_id } = args;
     if (!p_event_id) return fail('p_event_id requis');
@@ -1307,7 +1307,7 @@ const HANDLERS = {
     if (!actor || actor.source === 'internal') return fail('Authentification requise', 'FORBIDDEN');
     if (actor.source === 'user' && !ADMIN_ROLES.includes(actor.user_type)) {
       const ev = await dbc.events.findUnique({ where: { id: p_event_id }, select: { organizer_id: true } });
-      if (!ev) return fail('�?vénement introuvable', 'NOT_FOUND');
+      if (!ev) return fail('Événement introuvable', 'NOT_FOUND');
       if (ev.organizer_id !== actor.id) return fail("Vous n'êtes pas l'organisateur de cet événement", 'FORBIDDEN');
     }
     // suppression en cascade manuelle (aucune FK déclarée)
@@ -1451,6 +1451,7 @@ const HANDLERS = {
     });
 
     // 1. Recalcul prix + vérif stock par type de billet (édition totale)
+    const isPresale = !!(evt?.event_start_at && new Date() < new Date(evt.event_start_at));
     let baseTotalFcfa = 0;
     let ticketRows = [];
     const items = [];
@@ -1464,7 +1465,11 @@ const HANDLERS = {
       const sold = Math.max(Number(tt.quantity_sold || 0), Number(tt.tickets_sold || 0));
       const avail = Number(tt.quantity_available || 0);
       if (sold + qty > avail) return fail(`Stock insuffisant pour « ${tt.name} » (dispo: ${Math.max(0, avail - sold)})`, 'TICKET_TYPE_OUT_OF_STOCK');
-      const coins = tt.price_coins || tt.price_pi || Math.round(Number(tt.price || 0) / 10);
+      // Même prix que celui affiché à l'acheteur (TicketingInterface) : tarif
+      // de prévente tant que l'événement n'a pas commencé. Sans cela, le
+      // serveur calculait remise et commission sur le prix normal.
+      const normalCoins = tt.price_coins || tt.price_pi || Math.round(Number(tt.price || 0) / 10);
+      const coins = (isPresale && Number(tt.presale_price_pi) > 0) ? Number(tt.presale_price_pi) : normalCoins;
       baseTotalFcfa += coins * qty;
       items.push({ tt, qty, coins });
     }
@@ -1472,7 +1477,7 @@ const HANDLERS = {
 
     // 2. Réduction promo (si code promo valide fourni)
     //    La remise est supportée par le gain organisateur : l'organisateur est
-    //    crédité du montant R�?ELLEMENT encaissé (base - remise), et la remise
+    //    crédité du montant RÉELLEMENT encaissé (base - remise), et la remise
     //    est explicitée dans sa description pour qu'il voie pourquoi.
     let promoReduction = 0;      // en pièces
     let promoMeta = null;
@@ -1503,7 +1508,12 @@ const HANDLERS = {
       }
       const dType = cfg?.discount_type || 'percentage';
       const dVal = Number(cfg?.discount_value || 0);
-      promoReduction = dType === 'fixed' ? Math.min(dVal, baseTotalFcfa) : Math.round((baseTotalFcfa * dVal) / 100);
+      // discount_value est stocké en FCFA pour une remise fixe (PromoCodeConfig) :
+      // on le convertit en pièces (1 pièce = 10 FCFA), comme usePromoCode.
+      // Avant, 500 FCFA étaient retirés comme 500 pièces (billet à 1 pièce).
+      promoReduction = dType === 'fixed'
+        ? Math.floor(dVal / 10)
+        : Math.floor((baseTotalFcfa * dVal) / 100);
       promoReduction = Math.min(promoReduction, baseTotalFcfa);
       promoMeta = {
         promo_code_id: promo.id,
@@ -1584,7 +1594,7 @@ const HANDLERS = {
       try {
         await dbc.tickets.deleteMany({ where: { transaction_reference: orderId, event_id: p_event_id } });
       } catch (e) {
-        console.error('�s�️ rollback billets:', e.message);
+        console.error('⚠️ rollback billets:', e.message);
       }
       return fail(stockRes.message, stockRes.code || 'STOCK_UPDATE_FAILED');
     }
@@ -1623,7 +1633,7 @@ const HANDLERS = {
         });
       }
     } catch (e) {
-      console.error('�s�️ Erreur miroir event_tickets:', e.message);
+      console.error('⚠️ Erreur miroir event_tickets:', e.message);
     }
 
     // Débit atomique conditionné au solde lu : en cas de deux achats
@@ -1665,7 +1675,7 @@ const HANDLERS = {
         transaction_type: 'ticket_purchase',
         amount_pi: totalCoins,
         amount_fcfa: totalCoins * 10,
-        description: `�YZY️ Achat de ${createdTickets.length} billet(s)${promoMeta ? ` avec code promo ${promoMeta.discount_type === 'fixed' ? promoMeta.discount_value + ' pièces' : promoMeta.discount_value + '%'} de réduction` : ''}`,
+        description: `🎟️ Achat de ${createdTickets.length} billet(s)${promoMeta ? ` avec code promo ${promoMeta.discount_type === 'fixed' ? promoMeta.discount_value + ' FCFA' : promoMeta.discount_value + '%'} de réduction` : ''}`,
         status: 'completed',
         amount_coins: totalCoins,
         created_at: now,
@@ -1682,7 +1692,7 @@ const HANDLERS = {
         // (prix plein / remise code promo / montant net réellement encaissé) pour
         // qu'il voie exactement d'où vient la différence dans son relevé de gains.
         const promoLine = promoMeta && promoMeta.discount_coins > 0
-          ? ` �?" prix plein ${baseTotalFcfa} pièces �^' remise code ${promoMeta.code} ${promoMeta.discount_coins} pièces = ${totalCoins} pièces encaissées`
+          ? ` — prix plein ${baseTotalFcfa} pièces − remise code ${promoMeta.code} ${promoMeta.discount_coins} pièces = ${totalCoins} pièces encaissées`
           : '';
         await creditOrganizerEarnings({
           p_organizer_id: organ.organizer_id,
@@ -1697,7 +1707,7 @@ const HANDLERS = {
         });
       }
     } catch (e) {
-      console.error('�s�️ Gains organisateur non crédités:', e.message);
+      console.error('⚠️ Gains organisateur non crédités:', e.message);
     }
 
     // Commission du code promo à l'influenceur, en pièces ET en FCFA.
@@ -1708,12 +1718,14 @@ const HANDLERS = {
           transactionRef: orderId,
           influencerId: promoMeta.influencer_id,
           eventId: p_event_id,
-          baseCoins: baseTotalFcfa,
+          // Commission sur le prix réellement payé (après remise), comme
+          // l'affiche le panier (usePromoCode).
+          baseCoins: totalCoins,
           rate: promoMeta.commission_rate,
           code: promoMeta.code,
         });
       } catch (e) {
-        console.error('�s�️ Commission influenceur non créditée:', e.message);
+        console.error('⚠️ Commission influenceur non créditée:', e.message);
       }
     }
 
@@ -1755,7 +1767,7 @@ const HANDLERS = {
 
     return ok({
       success: true,
-      message: 'Achat réussi' + (promoMeta ? ` �?" code promo appliqué (${promoMeta.discount_type === 'fixed' ? promoMeta.discount_value + ' pièces' : promoMeta.discount_value + '%'})` : ''),
+      message: 'Achat réussi' + (promoMeta ? ` — code promo appliqué (${promoMeta.discount_type === 'fixed' ? promoMeta.discount_value + ' FCFA' : promoMeta.discount_value + '%'})` : ''),
       transaction_id: orderId,
       transaction_reference: orderId,
       payment_id: payment.id,
@@ -1777,7 +1789,7 @@ const HANDLERS = {
     const { p_event_id, p_lines, p_delta, p_evidence_row_id, p_internal_key } = args || {};
     const expectedKey = process.env.INTERNAL_RPC_KEY || '';
     if (!expectedKey) {
-      console.error('�O INTERNAL_RPC_KEY absent : adjust_ticket_stock refusé.');
+      console.error('❌ INTERNAL_RPC_KEY absent : adjust_ticket_stock refusé.');
       return fail('Ajustement de stock indisponible (INTERNAL_RPC_KEY non configuré).', 'INTERNAL_RPC_KEY_MISSING');
     }
     if (!p_internal_key || p_internal_key !== expectedKey) {
@@ -2929,7 +2941,7 @@ const HANDLERS = {
     });
     if (!ticket) return ok({ success: false, message: 'Billet introuvable', status_code: 'not_found', status: 'not_found' });
 
-    // �Y'� Résolution de l'identité : le billet peut être lié à un compte
+    // 🔑 Résolution de l'identité : le billet peut être lié à un compte
     // (tickets.user_id) sans attendee_name/phone renseignés (achat en ligne).
     // Quand la personne est déjà entrée ou déjà sortie, il faut afficher son
     // nom complet et son contact, jamais « Inconnu ».
@@ -2952,22 +2964,22 @@ const HANDLERS = {
     const isMultiDay = ticket.is_multi_day || false;
     const validDates = parseValidDates(ticket.valid_dates);
 
-    // �>" Billet non livré : paiement USSD pas encore validé par un admin/secrétaire
+    // ⛔ Billet non livré : paiement USSD pas encore validé par un admin/secrétaire
     if (ticket.status === 'pending') {
       return ok({ success: false, message: 'Billet en attente de validation du paiement', status_code: 'pending_payment', status: 'pending', ticket: ticketView, attendee_name: resolvedName || 'Inconnu', phone: resolvedPhone || null, entry_count: ticketView.entry_count || 0 });
     }
 
-    // �>" Billet annulé
+    // ⛔ Billet annulé
     if (ticket.status === 'cancelled') {
       return ok({ success: false, message: 'Billet annulé', status_code: 'cancelled', status: 'cancelled', ticket: ticketView, attendee_name: resolvedName || 'Inconnu', phone: resolvedPhone || null, entry_count: ticketView.entry_count || 0 });
     }
 
-    // �>" Billet multi-jours périmé (fin de validité dépassée)
+    // ⛔ Billet multi-jours périmé (fin de validité dépassée)
     if (isMultiDay && validDates.length && now > new Date(validDates[validDates.length - 1])) {
       return ok({ success: false, message: 'Pass multi-jours expiré', status_code: 'expired_date', status: 'expired_date', ticket: ticketView, attendee_name: resolvedName || 'Inconnu', phone: resolvedPhone || null, entry_count: ticketView.entry_count || 0 });
     }
 
-    // �>" Billet date fixe non encore valable
+    // ⛔ Billet date fixe non encore valable
     // Comparaison sur le jour, pas sur l'horodatage : `ticket_date` est une
     // Date, et `ticket_date + 'T00:00:00'` produisait une date invalide, donc
     // ce test ne rejetait jamais rien. Un billet daté de demain passait.
@@ -2978,7 +2990,7 @@ const HANDLERS = {
       }
     }
 
-    // �Y". Mode entrée : validation de la date du jour
+    // 📅 Mode entrée : validation de la date du jour
     if (!p_exit_mode) {
       if (isMultiDay) {
         if (validDates.length && !validDates.includes(today)) {
@@ -2997,7 +3009,7 @@ const HANDLERS = {
     const scanType = p_exit_mode ? 'exit' : 'entry';
 
     if (p_exit_mode) {
-      // ðŸšª SORTIE
+      // 🚪 SORTIE
       if (!inVenue) {
         if (exitCount > 0) {
           return ok({ success: false, message: 'Déjà sorti', status_code: 'already_exited', status: 'already_exited', ticket: ticketView, attendee_name: resolvedName || 'Inconnu', phone: resolvedPhone || null, entry_count: ticketView.entry_count || 0 });
@@ -3011,7 +3023,7 @@ const HANDLERS = {
       });
       result = { status_code: 'exit_registered', status: 'exit_registered', message: 'Sortie enregistrée' };
     } else {
-      // �o. ENTR�?E
+      // ✅ ENTRÉE
       if (inVenue) {
         return ok({ success: false, message: 'Déjà à l\'intérieur', status_code: 'already_used', status: 'already_used', ticket: ticketView, attendee_name: resolvedName || 'Inconnu', phone: resolvedPhone || null, entry_count: ticketView.entry_count || 0 });
       }
@@ -3030,8 +3042,7 @@ const HANDLERS = {
       }
     }
 
-    // ðŸ�?o Journal des scans
-    // �Y"" Journal des scans
+    // 📝 Journal des scans
     // Cette écriture échouait silencieusement avant : elle visait `ticket_scans`
     // avec les colonnes ticket_id / scanned_at / verification_method, qui
     // n'existent pas dans cette table. Le .catch() masquait l'erreur, donc AUCUN
@@ -3058,9 +3069,9 @@ const HANDLERS = {
           attendee_name: resolvedName ?? null,
           ticket_number: ticket.ticket_number ?? null,
         },
-      }).catch((e) => console.error('�s�️ Journal scan non enregistré:', e.message));
+      }).catch((e) => console.error('⚠️ Journal scan non enregistré:', e.message));
     } else {
-      console.warn(`�s�️ Scan non journalisé : organisateur introuvable pour l'événement ${ticket.event_id}`);
+      console.warn(`⚠️ Scan non journalisé : organisateur introuvable pour l'événement ${ticket.event_id}`);
     }
 
     return ok({

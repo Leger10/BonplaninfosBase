@@ -82,7 +82,7 @@ const CreateWithdrawalRequestModal = ({ isOpen, onClose, event, metrics, adminId
         event_type: 'withdrawal',
         validation_step: 'withdrawal',
         status: 'EN_ATTENTE',
-        admin_notes: `Demande crǸǸe manuellement par Admin pour ${amount} �?`,
+        admin_notes: `Demande créée manuellement par l’administration pour ${amount} pièces`,
         validated_by: adminId,
         validated_at: new Date()
       });
