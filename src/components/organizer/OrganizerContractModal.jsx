@@ -14,7 +14,7 @@ const CONTRACT_TEXT = `
 CONTRAT D'ORGANISATEUR D'ÉVÉNEMENT - BONPLANINFOS
 
 ENTRE :
-La plateforme BonPlanInfos, ci-après dénommée "La Plateforme evenementielle intermédiaire entre vous et les participants"
+La plateforme BonPlanInfos, ci-après dénommée « la Plateforme », plateforme événementielle intermédiaire entre vous et les participants
 ET
 L'Organisateur de l'événement: vous, ci-après dénommé "L'Organisateur"
 

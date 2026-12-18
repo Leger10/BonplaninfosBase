@@ -93,7 +93,7 @@ export const PromoCodeGenerator = ({
   eventTitle,
   onCodeGenerated,
 }) => {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const [generatedCode, setGeneratedCode] = useState(null);
   const [existingCode, setExistingCode] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -492,15 +492,24 @@ export const PromoCodeGenerator = ({
             )}
           </div>
         </div>
-        <Link to="/profile?tab=creator">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 gap-2 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg border border-amber-500/30"
-          >
-            <span className="text-base">💰</span> demander Retrait <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Button>
-        </Link>
+        {/* Seul un compte Organisateur retire lui-même : il transfère ses
+            gains (onglet Créateur) puis fait sa demande (onglet Retraits).
+            Un compte Utilisateur passe par l'administration sur WhatsApp. */}
+        {['organizer', 'admin', 'super_admin'].includes(userProfile?.user_type) ? (
+          <Link to="/profile?tab=creator">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 gap-2 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg border border-amber-500/30"
+            >
+              <span className="text-base">💰</span> Transférer mes gains <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Link>
+        ) : (
+          <p className="text-[11px] text-amber-200/90 max-w-[220px] text-right">
+            💰 Pour retirer tes gains, écris à l'administration avec le bouton WhatsApp de ton profil.
+          </p>
+        )}
       </div>
     </div>
     
